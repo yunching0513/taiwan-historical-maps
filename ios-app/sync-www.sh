@@ -6,7 +6,10 @@ cd "$(dirname "$0")"
 
 rm -rf www
 mkdir -p www
-cp ../index.html ../manifest.webmanifest ../sw.js www/
+# The native wrapper uses the walk-mode variant but keeps root-relative asset
+# paths, so it receives the same 3D navigation fixes as the beta web channel.
+python3 ../tools/make-beta.py --native www/index.html
+cp ../manifest.webmanifest ../sw.js www/
 cp -R ../icons www/icons
 cp -R ../data www/data   # 明信片資料檔（data/postcards.js），主程式載入時需要
 

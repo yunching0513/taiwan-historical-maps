@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#F1EFE9" />
 <!-- 極早套用主題/字體偏好，避免開啟時閃一下淺色 -->
 <script>
@@ -130,6 +130,21 @@
   html.theme-dark .search-input { color: var(--ink); }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  :where(button, [role='button'], a, input, textarea, summary):focus-visible {
+    outline: 3px solid var(--indigo);
+    outline-offset: 3px;
+  }
   /* Kill Android pull-to-refresh / overscroll bounce only. This is purely a
      touch-behaviour hint — it does NOT change layout, stacking, or
      compositing, so it can't disturb the map / bottom-sheet rendering.
@@ -292,6 +307,7 @@
     cursor: pointer;
     transition: padding 0.2s;
   }
+  .city-current:focus-visible { outline-offset: 4px; }
   .city-current:hover .city-zh { color: var(--indigo-d); }
   .city-zh {
     font-family: var(--zh-serif);
@@ -387,6 +403,8 @@
     border-bottom: 1px solid transparent;
     transition: color 0.15s, border-color 0.15s, background 0.15s;
     position: relative;
+    border: 0;
+    background: transparent;
   }
   .city-pill::after {
     content: '·';
@@ -492,8 +510,18 @@
     position: relative;
     padding: 14px 0 12px;
     border-bottom: 1px dotted var(--silver);
-    cursor: pointer;
+    cursor: default;
     transition: padding 0.25s ease;
+  }
+  .layer-select {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
   }
   .layer-row:last-child { border-bottom: none; }
   .layer-row::before {
@@ -3642,7 +3670,7 @@
   @media (max-width: 768px) {
     /* Search box: full-width across the top so it doesn't fight the panel */
     .search-box {
-      top: calc(env(safe-area-inset-top, 0px) - 14px);
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
       left: 12px;
       right: 12px;
       transform: none;
@@ -3857,6 +3885,15 @@
     .layer-row:hover .row-zh { color: var(--indigo-d); }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   /* ── Leaflet tone ──────────────────────────────── */
   .leaflet-control-attribution {
     background: var(--paper-2) !important;
@@ -3899,6 +3936,9 @@
     spellcheck="false"
     placeholder="搜尋地點 · search a place"
     aria-label="搜尋地點"
+    aria-controls="search-results"
+    aria-expanded="false"
+    aria-autocomplete="list"
     data-i18n="search.placeholder" data-i18n-attr="placeholder"
   />
   <button type="button" class="search-clear" id="search-clear" hidden aria-label="清除" data-i18n="search.aria.clear" data-i18n-attr="aria-label">✕</button>
@@ -3918,11 +3958,11 @@
 </div>
 
 <aside class="panel grain" id="panel">
-  <div class="sheet-handle" id="sheet-handle" role="button" aria-label="切換圖層面板">
+  <div class="sheet-handle" id="sheet-handle" role="button" tabindex="0" aria-controls="panel-scroll" aria-expanded="false" aria-label="切換圖層面板">
     <span class="sheet-hint"><span class="accent">▲</span>&nbsp;&nbsp;<span data-i18n="sheet.hint">Tap to open · 點此展開</span></span>
   </div>
 
-  <div class="panel-scroll">
+  <div class="panel-scroll" id="panel-scroll">
     <header class="panel-head">
       <div class="head-en" data-i18n="app.tagline">Taiwan · Old-Map Stroll</div>
       <h1 class="head-zh">舊地圖散策</h1>
@@ -3936,7 +3976,7 @@
       <span class="en" data-i18n="sec.region.sub" data-i18n-hide-empty="1">city · county</span>
     </summary>
 
-    <div class="city-current" id="city-current" role="button" aria-expanded="false">
+    <div class="city-current" id="city-current" role="button" tabindex="0" aria-controls="city-list" aria-expanded="false">
       <div>
         <div class="city-zh" id="current-zh">—</div>
         <div class="city-en" id="current-en">—</div>
@@ -4198,7 +4238,7 @@
 
 <!-- 時光快轉：年代勾選面板 -->
 <div class="tl-chooser" id="tl-chooser" hidden>
-  <div class="tl-chooser-card" role="dialog" aria-labelledby="tl-chooser-title">
+  <div class="tl-chooser-card" role="dialog" aria-modal="true" aria-labelledby="tl-chooser-title">
     <div class="tl-chooser-title" id="tl-chooser-title" data-i18n="tl.choose.title">時光快轉 · 選擇年代</div>
     <div class="tl-chooser-hint" data-i18n="tl.choose.hint">勾選要播放的歷史圖。標「偏糊」者在目前縮放畫質較低，已預設不選。</div>
     <div class="tl-speed" id="tl-speed" role="group" aria-label="速度">
@@ -4243,7 +4283,7 @@
 
 <!-- Welcome postcard — a random vintage postcard greets each app open -->
 <div class="wpc-overlay" id="wpc-overlay" aria-hidden="true">
-  <div class="wpc-card" role="dialog" aria-labelledby="wpc-title">
+  <div class="wpc-card" role="dialog" aria-modal="true" aria-labelledby="wpc-title">
     <button type="button" class="donate-card-close" id="wpc-close" aria-label="關閉" data-i18n="lb.aria.close" data-i18n-attr="aria-label">✕</button>
     <div class="wpc-tag" data-i18n="wpc.tag">今日的時光明信片</div>
     <img class="wpc-img" id="wpc-img" alt="" />
@@ -4263,7 +4303,7 @@
 
 <!-- 附近的時光 — 開場推薦鄰近現場的可滑動故事卡堆 -->
 <div class="nearby-overlay" id="nearby-overlay" aria-hidden="true">
-  <div class="nearby-shell" role="dialog" aria-labelledby="nearby-title">
+  <div class="nearby-shell" role="dialog" aria-modal="true" aria-labelledby="nearby-title">
     <button type="button" class="nearby-close" id="nearby-close" data-i18n="nearby.close">關閉 ✕</button>
     <div class="nearby-kicker">
       <span class="nb-zh" id="nearby-title" data-i18n="nearby.title">附近的時光</span>
@@ -4282,7 +4322,7 @@
 
 <!-- First-run onboarding tour -->
 <div class="ob-overlay" id="ob-overlay" aria-hidden="true">
-  <div class="ob-card" role="dialog" aria-labelledby="ob-title-1">
+  <div class="ob-card" role="dialog" aria-modal="true" aria-labelledby="ob-title-1">
     <button type="button" class="ob-skip" id="ob-skip" data-i18n="ob.skip">略過</button>
 
     <div class="ob-step active" data-step="0">
@@ -4349,7 +4389,7 @@
 
 <!-- Donation modal -->
 <div class="donate-overlay" id="donate-overlay" aria-hidden="true">
-  <div class="donate-card" role="dialog" aria-labelledby="donate-title">
+  <div class="donate-card" role="dialog" aria-modal="true" aria-labelledby="donate-title">
     <button type="button" class="donate-card-close" id="donate-close" aria-label="關閉">✕</button>
     <h3 class="donate-card-title" id="donate-title" data-i18n="donate.title">Buy me a coffee</h3>
     <p class="donate-card-sub" data-i18n="donate.sub">☕ 請作者喝杯咖啡</p>
@@ -4374,7 +4414,7 @@
 
 <!-- Location permission helper: priming (prompt) + recovery (denied) -->
 <div class="ob-overlay" id="geo-overlay" aria-hidden="true">
-  <div class="ob-card" role="dialog" aria-labelledby="geo-title">
+  <div class="ob-card" role="dialog" aria-modal="true" aria-labelledby="geo-title">
     <button type="button" class="ob-skip" id="geo-close" data-i18n="geo.later">稍後</button>
     <div class="ob-kicker" id="geo-kicker">📍 Location</div>
     <h2 class="ob-title" id="geo-title">開啟定位</h2>
@@ -4390,7 +4430,7 @@
 
 <!-- 背景定位「醒目告知與同意」視窗（Google Play 政策要求，須先於系統權限） -->
 <div class="ob-overlay" id="bgloc-overlay" aria-hidden="true">
-  <div class="ob-card" role="dialog" aria-labelledby="bgloc-title">
+  <div class="ob-card" role="dialog" aria-modal="true" aria-labelledby="bgloc-title">
     <div class="ob-kicker">📍 Location</div>
     <h2 class="ob-title" id="bgloc-title" data-i18n="bgloc.title">關於背景定位</h2>
     <p class="ob-body" data-i18n="bgloc.body" style="min-height:0">散策會在你記錄路線時，於背景持續使用你的位置資訊來描繪行徑軌跡——即使你切換到其他 App 或關閉螢幕。記錄期間，通知列會持續顯示一則通知提醒你。這會增加耗電量。你的位置只儲存在這支手機，不會上傳。</p>
@@ -4403,7 +4443,7 @@
 
 <!-- Postcard collection / detail modal -->
 <div class="pc-overlay" id="pc-overlay" aria-hidden="true">
-  <div class="pc-card" role="dialog" aria-labelledby="pc-modal-title">
+  <div class="pc-card" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title">
     <button type="button" class="pc-card-close" id="pc-card-close" aria-label="關閉">✕</button>
     <img class="pc-card-img" id="pc-card-img" alt="" />
     <div class="pc-card-meta">
@@ -4435,7 +4475,7 @@
      POST to a Google Apps Script Web App (REPORT_ENDPOINT) which writes
      a row to a Sheet and saves photos to a Drive folder. -->
 <div class="report-overlay" id="report-overlay" aria-hidden="true">
-  <div class="report-card" role="dialog" aria-labelledby="report-title">
+  <div class="report-card" role="dialog" aria-modal="true" aria-labelledby="report-title">
     <button type="button" class="report-close" id="report-close" aria-label="關閉">✕</button>
     <div class="report-eyebrow" data-i18n="report.eyebrow">Citizen Science</div>
     <h3 class="report-title" id="report-title" data-i18n="report.title">幫忙補正這張明信片</h3>
@@ -4477,7 +4517,7 @@
 
 <!-- Credits / attribution modal — lists every postcard with its Commons URL -->
 <div class="credits-overlay" id="credits-overlay" aria-hidden="true">
-  <div class="credits-card" role="dialog" aria-labelledby="credits-title">
+  <div class="credits-card" role="dialog" aria-modal="true" aria-labelledby="credits-title">
     <button type="button" class="credits-close" id="credits-close" aria-label="關閉">✕</button>
     <h2 class="credits-title" id="credits-title" data-i18n="credits.title">資料來源與致謝</h2>
     <!-- 贊助小區塊：顯示在致謝視窗最上方 -->
@@ -5417,6 +5457,11 @@
 
   const map = L.map('map', { zoomControl: false, attributionControl: true, maxZoom: MAP_MAX_ZOOM })
     .setView(currentCity.center, currentCity.zoom);
+  // Keep the live-position indicator above historical tiles and postcard pins.
+  // This avoids a valid GPS fix looking like it has disappeared after layers
+  // are brought to the front.
+  map.createPane('locationPane');
+  map.getPane('locationPane').style.zIndex = 650;
 
   // ── Base map definitions ────────────────────────
   // Each base map is a stack of one or more tile layers (e.g. imagery + labels overlay).
@@ -5486,7 +5531,9 @@
     });
     currentBaseId = id;
     document.querySelectorAll('.base-pill').forEach(p => {
-      p.classList.toggle('active', p.dataset.id === id);
+      const active = p.dataset.id === id;
+      p.classList.toggle('active', active);
+      p.setAttribute('aria-pressed', String(active));
     });
     // Re-add historical layer on top after base swap
     if (activeId && layerCache[activeId]) {
@@ -5517,7 +5564,7 @@
           <span class="region-en">${region.en}</span>
         </div>
         <div class="region-cities">
-          ${cities.map(c => `<span class="city-pill" data-id="${c.id}">${c.zh}</span>`).join('')}
+          ${cities.map(c => `<button type="button" class="city-pill" data-id="${c.id}">${c.zh}</button>`).join('')}
         </div>
       `;
       cityListInner.appendChild(group);
@@ -5538,7 +5585,9 @@
     document.getElementById('tag-en').textContent = currentCity.en;
     document.getElementById('head-meta').textContent = fmtCoord(currentCity.center[0], currentCity.center[1]);
     document.querySelectorAll('.city-pill').forEach(p => {
-      p.classList.toggle('current', p.dataset.id === currentCity.id);
+      const current = p.dataset.id === currentCity.id;
+      p.classList.toggle('current', current);
+      p.setAttribute('aria-current', current ? 'true' : 'false');
     });
     document.getElementById('notice').classList.toggle('show', !!currentCity.outlying);
   }
@@ -5565,6 +5614,11 @@
     document.getElementById('city-list').classList.toggle('open', isOpen);
     cityCurrentEl.setAttribute('aria-expanded', isOpen);
   });
+  cityCurrentEl.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    cityCurrentEl.click();
+  });
 
   // ── Layer toggling ───────────────────────────────
   function setActive(newId) {
@@ -5589,7 +5643,9 @@
     }
 
     document.querySelectorAll('.layer-row').forEach(row => {
-      row.classList.toggle('active', row.dataset.id === activeId);
+      const active = row.dataset.id === activeId;
+      row.classList.toggle('active', active);
+      row.querySelector('.layer-select')?.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -5628,21 +5684,23 @@
         if (hm.id === activeId) row.classList.add('active');
         const partialHint = hm.partial ? '<span class="row-tag" title="僅部分地區有覆蓋">partial</span>' : '';
         row.innerHTML = `
-          <div class="row-head">
-            <span class="row-n">${pad2(layerIndex)}</span>
-            <span class="row-zh">${hm.label}${partialHint}</span>
-            <span class="row-year">${hm.year}</span>
-          </div>
-          <div class="row-en">${hm.en}</div>
+          <button type="button" class="layer-select" aria-pressed="${hm.id === activeId}">
+            <span class="row-head">
+              <span class="row-n">${pad2(layerIndex)}</span>
+              <span class="row-zh">${hm.label}${partialHint}</span>
+              <span class="row-year">${hm.year}</span>
+            </span>
+            <span class="row-en">${hm.en}</span>
+          </button>
           <div class="opacity-slot">
             <div class="opacity-slot-inner">
-              <input type="range" class="opa" min="0" max="1" step="0.01" value="${op}" />
+              <label class="visually-hidden" for="opacity-${hm.id}">${hm.label}透明度</label>
+              <input type="range" class="opa" id="opacity-${hm.id}" min="0" max="1" step="0.01" value="${op}" />
               <span class="opa-val">${Math.round(op * 100)} %</span>
             </div>
           </div>
         `;
-        row.addEventListener('click', e => {
-          if (e.target.closest('.opacity-slot')) return;
+        row.querySelector('.layer-select').addEventListener('click', () => {
           try { sfx.page(); } catch {}
           setActive(hm.id);
         });
@@ -5771,6 +5829,11 @@
     const willOpen = panelEl.classList.contains('peek');
     snapTo(!willOpen);
     if (willOpen) { try { sfx.tap(); } catch {} }
+  });
+  sheetHandle.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    sheetHandle.click();
   });
 
   // ── 面板內容區「下拉關閉」──────────────────────────
@@ -6036,11 +6099,17 @@
   // of navigator.geolocation, which lets us keep tracking while the user
   // locks the phone or switches to another app.
   let nativeBgWatcherId = null;
+  let nativeGeoWatcherId = null;
   function getBgGeoPlugin() {
     const Cap = window.Capacitor;
     if (!Cap || typeof Cap.isNativePlatform !== 'function') return null;
     if (!Cap.isNativePlatform()) return null;
     return Cap.Plugins?.BackgroundGeolocation || null;
+  }
+  function getNativeGeoPlugin() {
+    const Cap = window.Capacitor;
+    if (!Cap || typeof Cap.isNativePlatform !== 'function' || !Cap.isNativePlatform()) return null;
+    return Cap.Plugins?.Geolocation || null;
   }
 
   // 偵測平台，給「已拒絕」狀態最精準的恢復指引
@@ -6094,7 +6163,7 @@
       const consented = await askBgLocConsent();
       if (!consented) return;
       try {
-        const Geo = Cap.Plugins && Cap.Plugins.Geolocation;
+        const Geo = getNativeGeoPlugin();
         if (Geo && Geo.requestPermissions) {
           const r = await Geo.requestPermissions({ permissions: ['location'] });
           const st = r && (r.location || r.coarseLocation);
@@ -6189,7 +6258,8 @@
 
   async function startLocate() {
     const BG = getBgGeoPlugin();
-    if (!BG && !('geolocation' in navigator)) {
+    const Geo = getNativeGeoPlugin();
+    if (!BG && !Geo && !('geolocation' in navigator)) {
       alert(t('alert.no_geo'));
       return;
     }
@@ -6242,6 +6312,33 @@
       }
     }
 
+    if (Geo) {
+      // Capacitor's WebView does not reliably expose navigator.geolocation.
+      // Use the native plugin after its permission has been granted so the
+      // same position stream drives the map, postcard collection and traces.
+      try {
+        Geo.getCurrentPosition({ enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 })
+          .then(pos => { if (isLocating) onPosition(pos); })
+          .catch(() => {});
+        const id = await Geo.watchPosition(
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 5000 },
+          (position, error) => {
+            if (error) { onPositionError(error); return; }
+            if (position) onPosition(position);
+          }
+        );
+        if (!isLocating) {
+          try { await Geo.clearWatch({ id }); } catch {}
+          return;
+        }
+        nativeGeoWatcherId = id;
+        return;
+      } catch (err) {
+        console.warn('Native geolocation failed, falling back to web', err);
+        nativeGeoWatcherId = null;
+      }
+    }
+
     // Web fallback (pure PWA / desktop browsers / Android TWA).
     // Two-stage so the user sees their location fast and the watch survives
     // GPS warm-up:
@@ -6270,6 +6367,13 @@
         try { await BG.removeWatcher({ id: nativeBgWatcherId }); } catch {}
       }
       nativeBgWatcherId = null;
+    }
+    if (nativeGeoWatcherId !== null) {
+      const Geo = getNativeGeoPlugin();
+      if (Geo) {
+        try { await Geo.clearWatch({ id: nativeGeoWatcherId }); } catch {}
+      }
+      nativeGeoWatcherId = null;
     }
     if (watchId !== null) {
       navigator.geolocation.clearWatch(watchId);
@@ -6331,7 +6435,13 @@
         iconSize: [14, 14],
         iconAnchor: [7, 7],
       });
-      userMarker = L.marker(ll, { icon, interactive: false, keyboard: false }).addTo(map);
+      userMarker = L.marker(ll, {
+        icon,
+        pane: 'locationPane',
+        zIndexOffset: 1000,
+        interactive: false,
+        keyboard: false,
+      }).addTo(map);
     } else {
       userMarker.setLatLng(ll);
     }
@@ -6344,6 +6454,7 @@
         opacity: 0.4,
         fillColor: '#C15F3C',
         fillOpacity: 0.07,
+        pane: 'locationPane',
         interactive: false,
       }).addTo(map);
     } else {
@@ -6358,6 +6469,7 @@
 
     if (!hasFirstFix) {
       hasFirstFix = true;
+      map.invalidateSize({ pan: false });
       map.setView(ll, Math.max(map.getZoom(), 16));
     }
 
@@ -9290,6 +9402,7 @@
   let searchDebounce = null;
   let searchAbort = null;
   let lastSearchQuery = '';
+  let activeSearchIndex = -1;
 
   function escapeHtml(s) {
     return String(s)
@@ -9302,6 +9415,30 @@
   function showSearchPanel(html) {
     searchResults.innerHTML = html;
     searchResults.hidden = false;
+    searchInput.setAttribute('aria-expanded', 'true');
+    activeSearchIndex = -1;
+    searchInput.removeAttribute('aria-activedescendant');
+  }
+
+  function closeSearchPanel() {
+    searchResults.hidden = true;
+    searchInput.setAttribute('aria-expanded', 'false');
+    searchInput.removeAttribute('aria-activedescendant');
+    activeSearchIndex = -1;
+  }
+
+  function setActiveSearchResult(index) {
+    const options = Array.from(searchResults.querySelectorAll('.search-result'));
+    if (!options.length) return;
+    activeSearchIndex = (index + options.length) % options.length;
+    options.forEach((option, i) => {
+      const active = i === activeSearchIndex;
+      option.classList.toggle('active', active);
+      option.setAttribute('aria-selected', String(active));
+    });
+    const active = options[activeSearchIndex];
+    searchInput.setAttribute('aria-activedescendant', active.id);
+    active.scrollIntoView({ block: 'nearest' });
   }
 
   async function runSearch(q) {
@@ -9337,15 +9474,16 @@
       showSearchPanel('<div class="search-empty">沒找到「' + escapeHtml(query) + '」</div>');
       return;
     }
-    const html = results.map(r => {
+    const html = results.map((r, index) => {
       const parts = r.display_name.split(',').map(s => s.trim());
       const name = parts[0] || r.display_name;
       const meta = parts.slice(1, 4).join(' · ');
       return '<div class="search-result"'
+        + ' id="search-option-' + index + '"'
         + ' data-lat="' + r.lat + '"'
         + ' data-lon="' + r.lon + '"'
         + ' data-name="' + escapeHtml(name) + '"'
-        + ' role="option">'
+        + ' role="option" aria-selected="false">'
         + '<div class="search-result-name">' + escapeHtml(name) + '</div>'
         + '<div class="search-result-meta">' + escapeHtml(meta) + '</div>'
         + '</div>';
@@ -9359,7 +9497,7 @@
     if (searchDebounce) clearTimeout(searchDebounce);
     if (searchAbort) { searchAbort.abort(); searchAbort = null; }
     if (!q) {
-      searchResults.hidden = true;
+      closeSearchPanel();
       lastSearchQuery = '';
       return;
     }
@@ -9367,8 +9505,19 @@
   });
 
   searchInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const options = searchResults.querySelectorAll('.search-result');
+      if (!searchResults.hidden && options.length) {
+        e.preventDefault();
+        setActiveSearchResult(activeSearchIndex + (e.key === 'ArrowDown' ? 1 : -1));
+      }
+    } else if (e.key === 'Enter') {
       e.preventDefault();
+      const active = searchResults.querySelector('.search-result.active');
+      if (active) {
+        activateSearchResult(active);
+        return;
+      }
       const q = searchInput.value.trim();
       if (q) {
         if (searchDebounce) clearTimeout(searchDebounce);
@@ -9378,7 +9527,7 @@
       e.preventDefault();
       searchInput.value = '';
       searchClear.hidden = true;
-      searchResults.hidden = true;
+      closeSearchPanel();
       searchInput.blur();
     }
   });
@@ -9386,14 +9535,12 @@
   searchClear.addEventListener('click', () => {
     searchInput.value = '';
     searchClear.hidden = true;
-    searchResults.hidden = true;
+    closeSearchPanel();
     lastSearchQuery = '';
     searchInput.focus();
   });
 
-  searchResults.addEventListener('click', e => {
-    const row = e.target.closest('.search-result[data-lat]');
-    if (!row) return;
+  function activateSearchResult(row) {
     const lat = parseFloat(row.dataset.lat);
     const lng = parseFloat(row.dataset.lon);
     const name = row.dataset.name || '';
@@ -9401,18 +9548,24 @@
     map.flyTo([lat, lng], Math.max(map.getZoom(), 16), { duration: 0.8 });
     searchInput.value = name;
     searchClear.hidden = false;
-    searchResults.hidden = true;
+    closeSearchPanel();
     searchInput.blur();
     // Collapse the bottom sheet on mobile so the user sees the map
     if (typeof setPeek === 'function' && window.matchMedia('(max-width: 768px)').matches) {
       setPeek(true);
     }
+  }
+
+  searchResults.addEventListener('click', e => {
+    const row = e.target.closest('.search-result[data-lat]');
+    if (!row) return;
+    activateSearchResult(row);
   });
 
   // Click outside closes the dropdown
   document.addEventListener('click', e => {
     if (!e.target.closest('.search-box')) {
-      searchResults.hidden = true;
+      closeSearchPanel();
     }
   });
 
@@ -10316,6 +10469,58 @@
     btn.addEventListener('click', () => setLang(btn.dataset.lang));
   });
   applyI18n();
+
+  // Keep keyboard focus inside modal dialogs and return it to the trigger
+  // after closing. Individual dialog modules continue to own their close
+  // actions; this layer only makes those flows predictable for keyboards.
+  (function setupDialogFocus() {
+    const containers = Array.from(document.querySelectorAll('[aria-hidden]'))
+      .filter(el => el.querySelector('[role="dialog"][aria-modal="true"]'));
+    const returnFocus = new WeakMap();
+    const focusableSelector = [
+      'button:not([disabled])', 'a[href]', 'input:not([disabled])',
+      'textarea:not([disabled])', 'select:not([disabled])', '[tabindex]:not([tabindex="-1"])'
+    ].join(',');
+
+    function focusableIn(dialog) {
+      return Array.from(dialog.querySelectorAll(focusableSelector))
+        .filter(el => !el.hidden && el.getClientRects().length);
+    }
+
+    containers.forEach(container => {
+      new MutationObserver(() => {
+        const open = container.getAttribute('aria-hidden') === 'false';
+        if (open) {
+          returnFocus.set(container, document.activeElement);
+          requestAnimationFrame(() => {
+            const dialog = container.querySelector('[role="dialog"]');
+            focusableIn(dialog)[0]?.focus();
+          });
+        } else {
+          const target = returnFocus.get(container);
+          if (target instanceof HTMLElement && target.isConnected) target.focus();
+        }
+      }).observe(container, { attributes: true, attributeFilter: ['aria-hidden'] });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const container = containers.find(el => el.getAttribute('aria-hidden') === 'false');
+      if (!container) return;
+      const dialog = container.querySelector('[role="dialog"]');
+      const items = focusableIn(dialog);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }, true);
+  })();
 
   // ── Init ─────────────────────────────────────────
   updateCityUI();

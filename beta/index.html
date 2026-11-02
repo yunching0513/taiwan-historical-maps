@@ -5517,6 +5517,11 @@
 
   const map = L.map('map', { zoomControl: false, attributionControl: true, maxZoom: MAP_MAX_ZOOM })
     .setView(currentCity.center, currentCity.zoom);
+  // Keep the live-position indicator above historical tiles and postcard pins.
+  // This avoids a valid GPS fix looking like it has disappeared after layers
+  // are brought to the front.
+  map.createPane('locationPane');
+  map.getPane('locationPane').style.zIndex = 650;
 
   // ── Base map definitions ────────────────────────
   // Each base map is a stack of one or more tile layers (e.g. imagery + labels overlay).
@@ -6136,11 +6141,17 @@
   // of navigator.geolocation, which lets us keep tracking while the user
   // locks the phone or switches to another app.
   let nativeBgWatcherId = null;
+  let nativeGeoWatcherId = null;
   function getBgGeoPlugin() {
     const Cap = window.Capacitor;
     if (!Cap || typeof Cap.isNativePlatform !== 'function') return null;
     if (!Cap.isNativePlatform()) return null;
     return Cap.Plugins?.BackgroundGeolocation || null;
+  }
+  function getNativeGeoPlugin() {
+    const Cap = window.Capacitor;
+    if (!Cap || typeof Cap.isNativePlatform !== 'function' || !Cap.isNativePlatform()) return null;
+    return Cap.Plugins?.Geolocation || null;
   }
 
   // 偵測平台，給「已拒絕」狀態最精準的恢復指引
@@ -6194,7 +6205,7 @@
       const consented = await askBgLocConsent();
       if (!consented) return;
       try {
-        const Geo = Cap.Plugins && Cap.Plugins.Geolocation;
+        const Geo = getNativeGeoPlugin();
         if (Geo && Geo.requestPermissions) {
           const r = await Geo.requestPermissions({ permissions: ['location'] });
           const st = r && (r.location || r.coarseLocation);
@@ -6289,7 +6300,8 @@
 
   async function startLocate() {
     const BG = getBgGeoPlugin();
-    if (!BG && !('geolocation' in navigator)) {
+    const Geo = getNativeGeoPlugin();
+    if (!BG && !Geo && !('geolocation' in navigator)) {
       alert(t('alert.no_geo'));
       return;
     }
@@ -6342,6 +6354,33 @@
       }
     }
 
+    if (Geo) {
+      // Capacitor's WebView does not reliably expose navigator.geolocation.
+      // Use the native plugin after its permission has been granted so the
+      // same position stream drives the map, postcard collection and traces.
+      try {
+        Geo.getCurrentPosition({ enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 })
+          .then(pos => { if (isLocating) onPosition(pos); })
+          .catch(() => {});
+        const id = await Geo.watchPosition(
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 5000 },
+          (position, error) => {
+            if (error) { onPositionError(error); return; }
+            if (position) onPosition(position);
+          }
+        );
+        if (!isLocating) {
+          try { await Geo.clearWatch({ id }); } catch {}
+          return;
+        }
+        nativeGeoWatcherId = id;
+        return;
+      } catch (err) {
+        console.warn('Native geolocation failed, falling back to web', err);
+        nativeGeoWatcherId = null;
+      }
+    }
+
     // Web fallback (pure PWA / desktop browsers / Android TWA).
     // Two-stage so the user sees their location fast and the watch survives
     // GPS warm-up:
@@ -6370,6 +6409,13 @@
         try { await BG.removeWatcher({ id: nativeBgWatcherId }); } catch {}
       }
       nativeBgWatcherId = null;
+    }
+    if (nativeGeoWatcherId !== null) {
+      const Geo = getNativeGeoPlugin();
+      if (Geo) {
+        try { await Geo.clearWatch({ id: nativeGeoWatcherId }); } catch {}
+      }
+      nativeGeoWatcherId = null;
     }
     if (watchId !== null) {
       navigator.geolocation.clearWatch(watchId);
@@ -6431,7 +6477,13 @@
         iconSize: [14, 14],
         iconAnchor: [7, 7],
       });
-      userMarker = L.marker(ll, { icon, interactive: false, keyboard: false }).addTo(map);
+      userMarker = L.marker(ll, {
+        icon,
+        pane: 'locationPane',
+        zIndexOffset: 1000,
+        interactive: false,
+        keyboard: false,
+      }).addTo(map);
     } else {
       userMarker.setLatLng(ll);
     }
@@ -6444,6 +6496,7 @@
         opacity: 0.4,
         fillColor: '#C15F3C',
         fillOpacity: 0.07,
+        pane: 'locationPane',
         interactive: false,
       }).addTo(map);
     } else {
@@ -6458,6 +6511,7 @@
 
     if (!hasFirstFix) {
       hasFirstFix = true;
+      map.invalidateSize({ pan: false });
       map.setView(ll, Math.max(map.getZoom(), 16));
     }
 
@@ -10448,14 +10502,18 @@
     let ctx = null, walkDef = null, needsRedraw = false;
     let cw = 0, chh = 0; // canvas CSS 尺寸
     const tileCache = new Map(); // key → {img, ok, fail}
-    let tileHolder = null; // 隱藏的 DOM 容器：SW 控制的頁面上，未掛 DOM 的 Image
-                           // 不會啟動載入（實測），掛上去就跟 Leaflet 圖磚同路。
+    let tileHolder = null; // 圖磚必須掛進 DOM 才會在部分 WebView 中可靠載入。
     function cacheGet(key, url) {
       let e = tileCache.get(key);
       if (e) return e;
       if (!tileHolder) {
         tileHolder = document.createElement('div');
-        tileHolder.style.display = 'none';
+        // display:none 會讓部分 iOS / Android WebView 延後甚至略過 Image
+        // 解碼，導致 canvas 地面留白。保持 1px、透明且離開畫面即可載入。
+        Object.assign(tileHolder.style, {
+          position: 'absolute', width: '1px', height: '1px', overflow: 'hidden',
+          opacity: '0', pointerEvents: 'none', left: '-2px', top: '-2px',
+        });
         overlay.appendChild(tileHolder);
       }
       e = { img: new Image(), ok: false, fail: false };
@@ -10524,12 +10582,12 @@
       const s = Math.sin(TILT_DEG * Math.PI / 180), c = Math.cos(TILT_DEG * Math.PI / 180);
       const yFor = sy => sy * PERSP / (c * PERSP + sy * s); // 螢幕深度 → 平面局部 y
       // 旋轉覆蓋：平面會繞使用者錨點轉（羅盤），寬度取「錨點到地平線角落」
-      // 的距離 ×2 再加餘裕，讓多數轉角下不露出缺角；露出的極端角落由紙色
-      // 背景＋霧帶吸收。上限 1600px 控制 GPU 紋理大小（Android 閃爍主因之二）。
+      // 的距離 ×2 再加餘裕，讓羅盤旋轉後仍不露出缺角。上限設為 2048px，
+      // 可完整覆蓋橫向手機與平板，同時保留合理的 GPU 紋理大小。
       const overhang = 60;                                   // 地平線後方的緩衝（不可見）
       const hPx = Math.min(yFor(H) * 1.18, (PERSP / s) * 0.92) + overhang;
       const yAnchor = yFor(0.76 * H);
-      const wPx = Math.min(Math.max(W * 1.7, 2 * Math.hypot(yAnchor, W * 0.55) + 80), 1600);
+      const wPx = Math.min(Math.max(W * 1.85, 2 * Math.hypot(yAnchor, W * 0.62) + 120), 2048);
       cw = Math.round(wPx); chh = Math.round(hPx);
       mapEl.style.width  = cw + 'px';
       mapEl.style.height = chh + 'px';

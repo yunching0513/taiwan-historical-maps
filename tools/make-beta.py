@@ -180,14 +180,18 @@ WALK_JS = r"""
     let ctx = null, walkDef = null, needsRedraw = false;
     let cw = 0, chh = 0; // canvas CSS 尺寸
     const tileCache = new Map(); // key → {img, ok, fail}
-    let tileHolder = null; // 隱藏的 DOM 容器：SW 控制的頁面上，未掛 DOM 的 Image
-                           // 不會啟動載入（實測），掛上去就跟 Leaflet 圖磚同路。
+    let tileHolder = null; // 圖磚必須掛進 DOM 才會在部分 WebView 中可靠載入。
     function cacheGet(key, url) {
       let e = tileCache.get(key);
       if (e) return e;
       if (!tileHolder) {
         tileHolder = document.createElement('div');
-        tileHolder.style.display = 'none';
+        // display:none 會讓部分 iOS / Android WebView 延後甚至略過 Image
+        // 解碼，導致 canvas 地面留白。保持 1px、透明且離開畫面即可載入。
+        Object.assign(tileHolder.style, {
+          position: 'absolute', width: '1px', height: '1px', overflow: 'hidden',
+          opacity: '0', pointerEvents: 'none', left: '-2px', top: '-2px',
+        });
         overlay.appendChild(tileHolder);
       }
       e = { img: new Image(), ok: false, fail: false };
@@ -256,12 +260,12 @@ WALK_JS = r"""
       const s = Math.sin(TILT_DEG * Math.PI / 180), c = Math.cos(TILT_DEG * Math.PI / 180);
       const yFor = sy => sy * PERSP / (c * PERSP + sy * s); // 螢幕深度 → 平面局部 y
       // 旋轉覆蓋：平面會繞使用者錨點轉（羅盤），寬度取「錨點到地平線角落」
-      // 的距離 ×2 再加餘裕，讓多數轉角下不露出缺角；露出的極端角落由紙色
-      // 背景＋霧帶吸收。上限 1600px 控制 GPU 紋理大小（Android 閃爍主因之二）。
+      // 的距離 ×2 再加餘裕，讓羅盤旋轉後仍不露出缺角。上限設為 2048px，
+      // 可完整覆蓋橫向手機與平板，同時保留合理的 GPU 紋理大小。
       const overhang = 60;                                   // 地平線後方的緩衝（不可見）
       const hPx = Math.min(yFor(H) * 1.18, (PERSP / s) * 0.92) + overhang;
       const yAnchor = yFor(0.76 * H);
-      const wPx = Math.min(Math.max(W * 1.7, 2 * Math.hypot(yAnchor, W * 0.55) + 80), 1600);
+      const wPx = Math.min(Math.max(W * 1.85, 2 * Math.hypot(yAnchor, W * 0.62) + 120), 2048);
       cw = Math.round(wPx); chh = Math.round(hPx);
       mapEl.style.width  = cw + 'px';
       mapEl.style.height = chh + 'px';
@@ -473,7 +477,7 @@ sw = sw.replace(
     "          .filter(k => k.startsWith('tw-beta-'))")
 # beta has its own version line so channels rev independently
 sw = re.sub(r"const CACHE_VERSION = '[^']+'; //.*",
-            "const CACHE_VERSION = 'beta9-2026-07-09'; // walk mode: canvas tile renderer (single-layer, rock stable)",
+            "const CACHE_VERSION = 'beta10-2026-07-15'; // native GPS + reliable canvas tile loading",
             sw, count=1)
 sw = sw.replace("""const SHELL_URLS = [
   './',
