@@ -11,3 +11,4 @@ node_modules/
 .tile_cache/
 out/
 tools/__pycache__/
+.playwright-mcp/
