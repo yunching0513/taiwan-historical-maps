@@ -78,7 +78,9 @@ Xcode：
 - `App/App/Info.plist` 要有 `NSLocationWhenInUseUsageDescription` 和 `NSLocationAlwaysAndWhenInUseUsageDescription`，沒有的話定位會被 iOS 靜默拒絕（App Store 使用者回報過無限 loading）。這個檔是 Capacitor 生成的，不在 repo 裡，重建 ios 專案要重加。
 - General 分頁改 Version / Build → 裝置選 **Any iOS Device** → Product → Archive → Distribute App → App Store Connect。
 - 出口合規：只使用標準加密（HTTPS），屬豁免。
-- Apple 警告 MinimumOSVersion 14.0 太低：2027 年春天前要改成 15.0（Xcode → App target → General → Minimum Deployments）。
+- **最低版本已改成 iOS 15.0**（2026-11）：新版 Xcode 不再接受 14.0。`ios/App/Podfile` 的 `platform :ios` 與 post_install 都強制 15.0，專案的 `IPHONEOS_DEPLOYMENT_TARGET` 也是 15.0。
+- **已加上 UIScene 生命週期**（2026-11）：新版 iOS 對沒採用 UIScene 的 App 會在啟動時直接中斷（停在 AppDelegate、主控台提到 scene-based life cycle）。做法是 `Info.plist` 加 `UIApplicationSceneManifest`（Default Configuration、`$(PRODUCT_MODULE_NAME).SceneDelegate`、storyboard `Main`），並在 `AppDelegate.swift` 末尾加一個空的 `SceneDelegate` class。重建 ios 專案時這兩項都要重做。
+- iOS 專案（`ios-app/ios/`）只存在吳昀慶的 Mac 上（`~/taiwan-historical-maps/ios-app/ios`），不在 repo 裡。打包時網頁檔從乾淨的 `~/thm-build` 複製進 `ios-app/www`，再 `npx cap copy ios`。
 
 ## 待辦（依優先順序）
 
