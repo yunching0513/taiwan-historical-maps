@@ -4009,7 +4009,7 @@
     background:linear-gradient(180deg,#c9c0ab 0%,#e2d7bd 70%,#EDE0C4 100%)}
   .walk-groundwrap{position:absolute;left:0;right:0;top:26%;bottom:0;overflow:hidden;
     background:#EDE0C4;perspective:640px;perspective-origin:50% 0}
-  /* 不用 preserve-3d：子層(#walk-map)只做 2D rotateZ，沒有巢狀 3D。
+  /* 不用 preserve-3d：子層(#walk-map)不做任何 3D 變形（轉向在 canvas 內完成），沒有巢狀 3D。
      preserve-3d 在 Android WebView 會建立昂貴且會 z 序錯亂的 3D 合成脈絡，
      是 HUD 偶爾被地圖蓋掉（閃爍）的元兇。 */
   #walk-tilt{position:absolute;inset:0;transform:rotateX(60deg);transform-origin:50% 0}
@@ -11068,27 +11068,36 @@
     function histURL(z, x, y) {
       return walkDef.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
     }
-    function drawLayer(z, originX, originY, keyPfx, urlFn, alpha) {
-      const tx0 = Math.floor(originX / TILE), ty0 = Math.floor(originY / TILE);
-      const tx1 = Math.floor((originX + cw) / TILE), ty1 = Math.floor((originY + chh) / TILE);
+    // 畫在「以使用者為原點、已旋轉」的座標系：(cx, cy) 是使用者的世界像素，
+    // R 是錨點到畫布最遠角落的距離，旋轉後仍要蓋滿就要抓這個半徑內的圖磚。
+    function drawLayer(z, cx, cy, R, keyPfx, urlFn, alpha) {
+      const tx0 = Math.floor((cx - R) / TILE), ty0 = Math.floor((cy - R) / TILE);
+      const tx1 = Math.floor((cx + R) / TILE), ty1 = Math.floor((cy + R) / TILE);
       const max = Math.pow(2, z);
       ctx.globalAlpha = alpha;
       for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
         if (ty < 0 || ty >= max) continue;
         const wx = ((tx % max) + max) % max;
         const e = cacheGet(keyPfx + z + '/' + wx + '/' + ty, urlFn(z, wx, ty));
-        if (e.ok) ctx.drawImage(e.img, tx * TILE - originX, ty * TILE - originY, TILE, TILE);
+        if (e.ok) ctx.drawImage(e.img, tx * TILE - cx, ty * TILE - cy, TILE, TILE);
       }
       ctx.globalAlpha = 1;
     }
+    // 轉向時畫布本身不轉，改在畫布內旋轉地圖：畫布若繞腳下旋轉，轉到背對原方向時
+    // 「身後」那段很短的畫布會跑到前方，露出沒有霧化的硬邊。
     function drawGround() {
       if (!ctx || !pos || !walkDef) return;
       const z = walkZoom();
-      const originX = lngToPx(pos.lng, z) - cw / 2;
-      const originY = latToPx(pos.lat, z) - chh * anchorRatio; // 錨點=你站的位置
+      const cx = lngToPx(pos.lng, z), cy = latToPx(pos.lat, z);
+      const ax = cw / 2, ay = chh * anchorRatio; // 錨點＝你站的位置
+      const R = Math.hypot(cw / 2, Math.max(ay, chh - ay)) + TILE / 2;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.fillStyle = '#EDE0C4'; ctx.fillRect(0, 0, cw, chh);
-      drawLayer(z, originX, originY, 'b/', baseURL, 1);
-      drawLayer(z, originX, originY, 'h' + walkDef.id + '/', histURL, walkOpacity);
+      ctx.translate(ax, ay);
+      ctx.rotate(-heading * Math.PI / 180);
+      drawLayer(z, cx, cy, R, 'b/', baseURL, 1);
+      drawLayer(z, cx, cy, R, 'h' + walkDef.id + '/', histURL, walkOpacity);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       needsRedraw = false;
     }
 
@@ -11121,7 +11130,7 @@
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       // 錨點（你站的位置）投影在畫面約 76% 高處，和 CSS 的腳印標記對齊
       anchorRatio = (yAnchor + overhang) / hPx;
-      mapEl.style.transformOrigin = '50% ' + (anchorRatio * 100).toFixed(2) + '%';
+      mapEl.style.transform = 'none';
       needsRedraw = true;
     }
     window.addEventListener('resize', () => { if (active) { sizeGround(); drawGround(); } });
@@ -11180,7 +11189,7 @@
       // transform 是 Android WebView 閃爍的主因之一。
       if (lastAppliedHeading === null || Math.abs(((heading - lastAppliedHeading + 540) % 360) - 180) > 0.1) {
         lastAppliedHeading = heading;
-        mapEl.style.transform = 'rotateZ(' + (-heading).toFixed(2) + 'deg)';
+        needsRedraw = true; // 方位變了 → 下一幀以新角度重畫
         if (needle) needle.setAttribute('transform', 'rotate(' + (-heading).toFixed(1) + ' 23 23)');
       }
       rafId = requestAnimationFrame(frame);

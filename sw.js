@@ -15,7 +15,7 @@
  * - Bumping CACHE_VERSION invalidates the old cache on the next page load.
  */
 
-const CACHE_VERSION = 'v90-2026-11-27'; // 事件群集、快轉邊播邊載、中文地圖底圖、深色底圖、對照配對、抽卡偏好本地、印章全名
+const CACHE_VERSION = 'v91-2026-11-30'; // 漫遊轉向不再露出硬邊：改在畫布內旋轉地圖
 const SHELL_CACHE = `tw-historical-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `tw-historical-runtime-${CACHE_VERSION}`;
 const TILE_CACHE = `tw-historical-tiles-${CACHE_VERSION}`;
