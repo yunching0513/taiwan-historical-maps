@@ -8444,6 +8444,7 @@
       }
     }
     if (newlyCollected) {
+      document.dispatchEvent(new CustomEvent('taiwan-companion-discovery'));
       persistCollectedPostcards();
       renderPostcardGrid();
       try { sfx.collect(); } catch {}
@@ -8875,7 +8876,7 @@
       'taiwanOldMaps.lang', 'taiwanOldMaps.lastCity', 'taiwanOldMaps.onboarded',
       'taiwanOldMaps.wpcDate', 'taiwanOldMaps.wpcAutoDate', 'taiwanOldMaps.pcDraws',
       'taiwanOldMaps.wpcTodayId', 'taiwanOldMaps.wpcTabSeen',
-      'taiwanOldMaps.bgLocationConsent', 'taiwanOldMaps.reportQueue',
+      'taiwanOldMaps.bgLocationConsent', 'taiwanOldMaps.reportQueue', 'taiwanOldMaps.companion.v1',
     ];
     const expBtn = document.getElementById('backup-export');
     const impBtn = document.getElementById('backup-import');
@@ -11247,6 +11248,7 @@
         // ≥ 4 公尺才更新目標點，否則地圖會被雜訊推得一直微幅漂移。
         if (!targetPos || haversine(targetPos, { lat: ll.lat, lng: ll.lng }) >= 4) {
           targetPos = { lat: ll.lat, lng: ll.lng };
+          if (isLocating && lastUserLatLng) document.dispatchEvent(new CustomEvent('taiwan-companion-move', {detail:{moving:true}}));
         }
         ensureMap(); // 圖層若在主地圖換了年代，跟著換
         syncControls(); // 同步定位/記錄按鈕與讀數
@@ -11285,6 +11287,7 @@
     });
     function close() {
       active = false;
+      document.dispatchEvent(new CustomEvent('taiwan-companion-move', {detail:{moving:false}}));
       overlay.classList.remove('show');
       overlay.setAttribute('aria-hidden', 'true');
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -11302,5 +11305,186 @@
     }
   })();
 </script>
+<!-- Taiwan companions: original vector characters, no external art or dependencies. -->
+<style>
+.tc-svg{width:100%;height:100%;overflow:visible;--gait: .65s}
+.tc-svg .body,.tc-svg .head,.tc-svg .tail,.tc-svg .leg,.tc-svg .wing{transform-box:view-box;transform-origin:60px 85px}
+.tc-svg .head{transform-origin:60px 58px}.tc-svg .tail{transform-origin:65px 82px}
+.tc-svg[data-kind="pangolin"]{--gait:1.15s}.tc-svg[data-kind="bear"]{--gait:1s}
+.tc-svg[data-kind="dog"]{--gait:.42s}.tc-svg[data-kind="deer"]{--gait:.52s}
+.tc-svg[data-motion="walk"] .body{animation:tc-bob var(--gait) infinite ease-in-out}
+.tc-svg[data-motion="walk"] .leg.a{animation:tc-step var(--gait) infinite alternate ease-in-out}
+.tc-svg[data-motion="walk"] .leg.b{animation:tc-step var(--gait) infinite alternate-reverse ease-in-out}
+.tc-svg[data-motion="walk"] .tail{animation:tc-tail var(--gait) infinite alternate ease-in-out}
+.tc-svg[data-motion="look"] .head{animation:tc-look 2s infinite ease-in-out}
+.tc-svg .arm{transform-origin:34px 67px}
+.tc-svg .wing.left{transform-origin:38px 57px}.tc-svg .wing.right{transform-origin:82px 57px;--flap-angle:12deg}
+.tc-svg[data-motion="greet"] .wing,.tc-svg[data-motion="greet"] .arm{animation:tc-wave .65s infinite alternate ease-in-out}
+.tc-svg[data-kind="dog"][data-motion="greet"] .tail{animation:tc-tail .22s infinite alternate ease-in-out}
+.tc-svg[data-kind="deer"][data-motion="greet"] .head,.tc-svg[data-kind="snake"][data-motion="greet"] .head{animation:tc-nod .9s infinite ease-in-out}
+.tc-svg[data-motion="celebrate"] .body{animation:tc-celebrate .9s infinite ease-in-out}
+.tc-svg[data-motion="celebrate"] .spark{animation:tc-spark .9s infinite ease-out}
+.tc-svg .spark{opacity:0;transform-origin:60px 60px}
+.tc-svg[data-kind="deer"][data-motion="walk"] .body{animation:tc-bound .75s infinite ease-in-out}
+.tc-svg[data-kind="pangolin"][data-motion="look"] .head{animation:tc-nod 2s infinite ease-in-out}
+@keyframes tc-nod{50%{transform:rotate(10deg) translateY(2px)}}
+@keyframes tc-bound{40%{transform:translateY(-6px) rotate(-2deg)}70%{transform:translateY(0) scaleY(.97)}}
+@keyframes tc-celebrate{40%{transform:translateY(-9px) rotate(-5deg)}65%{transform:rotate(4deg)}}
+@keyframes tc-spark{20%{opacity:1;transform:scale(.8)}90%{opacity:0;transform:scale(1.2)}}
+.tc-svg[data-motion="rest"] .body{animation:tc-breathe 3s infinite ease-in-out}
+.tc-svg[data-kind="bear"][data-motion="walk"] .body{animation:tc-waddle 1s infinite ease-in-out}
+.tc-svg[data-kind="snake"][data-motion="walk"] .body{animation:tc-slither 1.3s infinite ease-in-out}
+.tc-svg[data-kind="magpie"][data-motion="walk"] .body{animation:tc-hop .7s infinite ease-in-out}
+.tc-svg[data-kind="hawk"][data-motion="walk"] .body{animation:tc-glide 2s infinite ease-in-out}
+.tc-svg[data-kind="hawk"][data-motion="walk"] .wing{animation:tc-flap 2s infinite ease-in-out}
+@keyframes tc-bob{50%{transform:translateY(-3px)}}
+@keyframes tc-step{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes tc-tail{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes tc-look{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes tc-wave{to{transform:rotate(var(--flap-angle,-22deg))}}
+@keyframes tc-breathe{50%{transform:translateY(-1px) scaleY(1.015)}}
+@keyframes tc-waddle{25%{transform:rotate(-4deg) translateY(-2px)}75%{transform:rotate(4deg) translateY(-2px)}}
+@keyframes tc-slither{25%{transform:translateX(-5px) skewX(5deg)}75%{transform:translateX(5px) skewX(-5deg)}}
+@keyframes tc-hop{40%{transform:translateY(-9px) rotate(-3deg)}80%{transform:translateY(0)}}
+@keyframes tc-glide{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes tc-flap{50%{transform:rotate(var(--flap-angle,-12deg))}}
+#tc-open{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 124px);z-index:7;min-height:44px;border:1px solid #c7b99e;border-radius:var(--radius-pill,24px);background:#faf6eb;color:#39352c;padding:8px 14px;font:inherit;font-size:var(--fs-md,13px);cursor:pointer}
+#tc-avatar{position:absolute;left:50%;bottom:18%;width:112px;height:112px;transform:translate(-50%,5%);z-index:5;pointer-events:none;filter:drop-shadow(0 3px 2px #25201430)}
+#tc-avatar[hidden]{display:none!important}.walk-feet.tc-has-pet .dot{display:none}
+#tc-dialog{font-family:var(--zh-sans,system-ui);width:min(700px,calc(100vw - 24px));max-height:85dvh;padding:0;border:1px solid #d4c8b3;border-radius:var(--radius-card,4px);background:#f8f4eb;color:#302e28;z-index:10020;font-size:var(--fs-lg,14px);box-sizing:border-box}
+#tc-dialog[open]{display:flex;flex-direction:column;overflow:hidden}.tc-header,.tc-footer{flex-shrink:0}.tc-content{min-height:0;overflow-y:auto}
+#tc-dialog::backdrop{background:#171b19a6;backdrop-filter:blur(6px)}
+.tc-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #d4c8b3;gap:8px}.tc-header h2{margin:0;font-size:var(--fs-3xl,22px)}
+#tc-dialog button,#tc-dialog input,#tc-dialog select{font:inherit}#tc-dialog button{cursor:pointer;min-height:44px;color:inherit}
+.tc-close{background:transparent;border:0;width:44px;font-size:var(--fs-3xl,22px)!important}
+.tc-content{padding:16px 20px}.tc-lead{color:#655f53;line-height:1.7;margin:0 0 16px}
+.tc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tc-card{transition:background .18s,border-color .18s;border:1px solid #d4c8b3;border-radius:var(--radius-card,4px);background:#eee9dd;padding:8px 4px;font-size:var(--fs-md,13px)!important}
+.tc-card:hover{background:#e2e9dd}.tc-card:active{transform:scale(.98)}
+.tc-card[aria-pressed="true"]{border:2px solid #417b69;background:#e3ece1;padding:7px 3px}.tc-card svg{display:block;width:76px;height:76px;margin:auto}
+.tc-detail{display:grid;grid-template-columns:150px 1fr;gap:20px;margin-top:20px;padding-top:16px;border-top:1px solid #d4c8b3}.tc-stage{position:relative;background:radial-gradient(ellipse at 50% 85%,#cfddc7 0%,#e8eddd 48%,#f4f0e5 75%);border-radius:50%;aspect-ratio:1;align-self:start}.tc-stage svg{width:100%;height:100%}
+.tc-story h3{margin:0 0 8px;font-size:var(--fs-xl,16px)}.tc-story p{line-height:1.8;margin:0 0 10px}.tc-story a{color:#28674e;text-underline-offset:3px}.tc-tag{font-size:var(--fs-sm,12px);color:#655f53;letter-spacing:.05em;margin-bottom:6px}
+.tc-view{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--fs-md,13px)}
+.tc-status{display:block;margin-top:4px;color:#42614d;font-size:var(--fs-md,13px)}
+#tc-map-open{bottom:calc(env(safe-area-inset-bottom,0px) + 122px)!important;font-style:normal}
+.tc-motion{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}.tc-motion button{flex:1;min-width:64px;border:1px solid #b7beac;border-radius:var(--radius-pill,22px);background:#f8f4eb}.tc-motion button[aria-pressed="true"]{background:#dbe7d9;border-color:#417b69}
+.tc-custom{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.tc-custom label{display:flex;gap:6px;align-items:center}.tc-custom input,.tc-custom select{min-height:44px;border:1px solid #b9b29e;background:#fffdf6;color:#302e28;border-radius:4px;padding:4px 8px;box-sizing:border-box}.tc-custom input{width:150px}.tc-custom select{max-width:160px}
+.tc-footer{padding:16px 20px;border-top:1px solid #d4c8b3;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tc-use{background:#315e50!important;color:white!important;border:0;border-radius:var(--radius-pill,24px);padding:10px 24px}.tc-note{font-size:var(--fs-sm,12px);color:#655f53;line-height:1.7;margin:12px 0 0}.tc-footer label{display:flex;align-items:center;gap:8px;min-height:44px}
+#tc-dialog :focus-visible,#tc-open:focus-visible{outline:3px solid #b2623b;outline-offset:3px}
+@media(max-width:480px){.tc-content{padding:12px}.tc-header{padding:12px}.tc-detail{grid-template-columns:100px 1fr;gap:12px}.tc-card svg{width:60px;height:60px}.tc-grid{gap:6px}#tc-avatar{width:96px;height:96px}}
+@media(prefers-reduced-motion:reduce){.tc-svg *{animation:none!important}}
+</style>
+<dialog id="tc-dialog" aria-labelledby="tc-title">
+ <div class="tc-header"><h2 id="tc-title">島嶼旅伴</h2><button type="button" class="tc-close" aria-label="關閉角色選擇">×</button></div>
+ <div class="tc-content"><p class="tc-lead">選一位臺灣動物夥伴，一起走進舊地圖。每一種步伐，都有自己的故事。</p><div class="tc-grid" aria-label="選擇動物角色"></div>
+ <div class="tc-detail"><div class="tc-stage" id="tc-preview" aria-label="角色動作預覽"></div><article class="tc-story"><div class="tc-tag" id="tc-category"></div><h3 id="tc-story-title"></h3><p id="tc-story-text"></p><a id="tc-source" target="_blank" rel="noopener noreferrer">閱讀資料來源 ↗</a></article></div>
+ <div class="tc-motion" role="group" aria-label="預覽動作"><button type="button" data-motion="walk">漫遊</button><button type="button" data-motion="look">張望</button><button type="button" data-motion="greet">招呼</button><button type="button" data-motion="rest">休息</button><button type="button" data-motion="celebrate">發現驚喜</button></div><label class="tc-view"><input id="tc-back" type="checkbox">跟隨視角（看旅伴的背影）</label>
+ <div class="tc-custom"><label>旅伴暱稱 <input id="tc-name" maxlength="16" placeholder="幫牠取個名字" autocomplete="off"></label><label>旅行配件 <select id="tc-scarf"><option value="moss">苔綠領巾</option><option value="clay">磚紅領巾</option><option value="sea">海藍領巾</option><option value="none">不戴配件</option></select></label></div>
+ <p class="tc-note" id="tc-caption" aria-live="polite"></p><p class="tc-status" id="tc-save-status" role="status"></p><p class="tc-note">角色個性與陪走動作為遊戲創作；生態、歷史與文化簡介附有來源。這些旅伴並非都生活在城市，真實野生動物請保持距離、不追逐、不餵食。</p>
+ </div><div class="tc-footer"><label><input id="tc-visible" type="checkbox" checked>在漫遊畫面顯示旅伴</label><button type="button" class="tc-use">帶牠出發 →</button></div>
+</dialog>
+<script>
+(function setupTaiwanCompanions(){
+ 'use strict';
+ const animals = [
+ {id:'cat',name:'石虎',color:'#cba36b',tag:'生態故事',title:'藏在耳後的白色記號',story:'石虎看起來像家貓，卻是獨來獨往的野生貓科動物。牠多在傍晚後活動，白天躲在樹洞或岩縫裡。除了身上的斑點，黑色耳背上的白斑也是辨識線索。讓淺山留下安靜的生活空間，才能讓這位夜行鄰居繼續生活。',source:'臺北市立動物園｜石虎',url:'https://www.zoo.gov.taipei/News_Content.aspx?n=CC7DF0D6519201FD&s=327A85C2DDFE5057&sms=D5A439C2736D52BF',gait:'輕巧交替踏步，尾巴左右擺動。'},
+ {id:'pangolin',name:'穿山甲',color:'#b99576',tag:'生態故事',title:'披著鱗甲的無齒食客',story:'穿山甲不是爬蟲類，而是哺乳類。牠沒有牙齒，用長舌頭取食螞蟻與白蟻，遇到危險時會蜷成一團。鱗片讓牠看似穿著盔甲，卻擋不住人類捕捉。認識牠，也從不購買、不食用穿山甲製品開始。',source:'臺北市立動物園｜穿山甲生態與保育',url:'https://www.zoo.gov.taipei/News_Content.aspx?n=F18B015186A5F770&s=258D763750D741A3&sms=5B8197AA5783E7B9',gait:'慢慢踏步，厚尾輕擺，抬頭探路。'},
+ {id:'bear',name:'臺灣黑熊',color:'#343a3c',tag:'生態故事',title:'胸前帶著月亮的森林住客',story:'臺灣黑熊胸前的黃白色 V 字或新月形斑紋，讓牠有了「月熊」的名字。牠是臺灣唯一原產的熊類，主要住在山區森林。雖然體型壯碩，牠的食物卻以植物為主。保留連續的森林，就是替月熊留下尋找食物與成長的道路。',source:'玉山國家公園｜臺灣黑熊科普',url:'https://www.ysnp.gov.tw/StaticPage/Science',gait:'沉穩左右晃步，招呼時揮動熊掌。'},
+ {id:'dog',name:'臺灣犬',color:'#45413d',tag:'歷史故事',title:'從土狗到臺灣犬',story:'臺灣犬常以直立的耳朵、敏捷的體態與捲起的尾巴讓人留下印象。國史館臺灣文獻館記錄，2015 年世界畜犬聯盟正式認可臺灣犬。這段正名歷程，也提醒我們：與人一起生活的犬隻，背後有育種、認同與不同時代的故事；不是每一隻米克斯都等同於這個犬種。',source:'國史館臺灣文獻館｜臺灣犬的故事',url:'https://www.th.gov.tw/Epaper_Content/240/8099/',gait:'短促輕快小跑，捲尾跟著節奏擺動。'},
+ {id:'magpie',name:'臺灣藍鵲',color:'#367ac0',tag:'生態故事',title:'一家一起照顧下一代',story:'長長的藍尾巴、紅嘴和黑色的頭，是臺灣特有種藍鵲的招牌。牠也叫「長尾山娘」。繁殖時，家族成員會協助照顧幼鳥，育雛不是只有親鳥的事。遇到正在護巢的藍鵲，繞開、快步離開，給牠們安心照顧家人的空間。',source:'國家公園署｜臺灣藍鵲',url:'https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21330.html',gait:'雙腳輕跳、長尾曳動，招呼時展翅。'},
+ {id:'hawk',name:'鳳頭蒼鷹',color:'#897b6b',tag:'城市生態故事',title:'抬頭看，猛禽也住在城裡',story:'鳳頭蒼鷹不只住在山林，也會在都市的大樹間築巢。台灣猛禽研究會記錄了牠們在校園與公園中育雛的生活。城市能提供食物，玻璃窗、車輛與不當修樹也會帶來危險。抬頭認識這些鄰居，城市的天空就多了一層故事。',source:'台灣猛禽研究會｜鳳頭蒼鷹',url:'https://raptor.org.tw/raptors/content/162',gait:'展翼滑翔，緩慢振翅，停下時轉頭觀察。'},
+ {id:'snake',name:'百步蛇',color:'#b89770',tag:'文化故事｜排灣族傳說的一種記載',title:'守護祖先之卵的蛇',story:'《臺灣原住民族事典》收錄的排灣族起源傳說之一，說百步蛇受命守護兩顆蛋，蛋中誕生了男女祖先。這是特定文化脈絡中的傳說，不代表所有部落都講同一個版本。百步蛇身體粗短、吻端上翹，身側有天然的三角形斑紋。遊戲造型保留自然斑紋，不套用特定家族的文化紋飾。',source:'臺灣原住民族事典｜百步蛇',url:'https://indigenapedia-alcd.nccu.edu.tw/detail?cat=0&id=5404&race=0&search=&writer=',gait:'以 S 形身體左右游移，抬頭點頭招呼。真實百步蛇有毒，請遠觀、勿觸摸。'},
+ {id:'deer',name:'臺灣梅花鹿',color:'#c29062',tag:'復育故事',title:'重新走回野外的腳步',story:'臺灣梅花鹿曾生活在低海拔平原與丘陵，因狩獵與棲地破壞，原有野外族群一度消失。墾丁在 1984 年推動復育研究，1994 年起進行野放。牠們重新出現在野外，是長期保育工作的成果，也帶來人、鹿與棲地如何共存的新課題。',source:'國家公園署｜臺灣梅花鹿',url:'https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21357.html',gait:'細腿輕躍踏步，休息時安靜呼吸。'}
+ ];
+ const palette={moss:'#5c8668',clay:'#bc6c4a',sea:'#528da3'};
+ const KEY='taiwanOldMaps.companion.v1';
+ let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
+ if(typeof saved!=='object')saved={};
+ let settings={id:animals.some(a=>a.id===saved.id)?saved.id:'cat',name:typeof saved.name==='string'?saved.name.slice(0,16):'',scarf:Object.prototype.hasOwnProperty.call(palette,saved.scarf)||saved.scarf==='none'?saved.scarf:'moss',visible:saved.visible!==false};
+ let draft={...settings},motion='walk',movingUntil=0,celebrateUntil=0,backView=false,returnFocus=null;
+ const dialog=document.getElementById('tc-dialog'), overlay=document.getElementById('walk-overlay');
+ if(!overlay||!dialog)return;
+ const avatar=document.createElement('div');avatar.id='tc-avatar';avatar.setAttribute('aria-hidden','true');overlay.appendChild(avatar);
+ const openBtn=document.createElement('button');openBtn.type='button';openBtn.id='tc-open';openBtn.textContent='旅伴';openBtn.setAttribute('aria-haspopup','dialog');overlay.appendChild(openBtn);
+ const mainBtn=document.createElement('button');mainBtn.type='button';mainBtn.id='tc-map-open';mainBtn.className='help-fab';mainBtn.setAttribute('aria-label','島嶼旅伴：選角色與閱讀故事');mainBtn.setAttribute('aria-haspopup','dialog');mainBtn.innerHTML='<span aria-hidden="true">🐾</span><span class="help-fab-label">旅伴</span>';
+ const walkFab=document.getElementById('walk-fab');if(walkFab)walkFab.insertAdjacentElement('beforebegin',mainBtn);
+
+ function svg(a,opts={},state='rest',back=false){
+   const c=a.color, dark='#41372d', cream='#f6dfb5';let art='';
+   const eyes=`<g class="face"><ellipse cx="47" cy="47" rx="3" ry="4" fill="#252a29"/><ellipse cx="73" cy="47" rx="3" ry="4" fill="#252a29"/><circle cx="48" cy="46" r="1" fill="white"/><circle cx="74" cy="46" r="1" fill="white"/><ellipse cx="60" cy="56" rx="3" ry="2" fill="#594839"/><path d="M55 61 Q60 65 65 61" fill="none" stroke="#594839" stroke-width="1.5" stroke-linecap="round"/></g>`;
+   const feet=`<ellipse class="leg a" cx="45" cy="99" rx="10" ry="9" fill="${c}"/><ellipse class="leg b" cx="75" cy="99" rx="10" ry="9" fill="${c}"/>`;
+   if(['cat','dog','bear','deer'].includes(a.id)){
+     let ears=a.id==='bear'?`<circle cx="37" cy="27" r="12"/><circle cx="83" cy="27" r="12"/>`:a.id==='deer'?`<ellipse cx="32" cy="32" rx="10" ry="18" transform="rotate(-40 32 32)"/><ellipse cx="88" cy="32" rx="10" ry="18" transform="rotate(40 88 32)"/>`:`<path d="M30 38 L32 10 Q47 18 48 31 M72 31 Q78 17 88 10 L90 38"/>`;
+     const antlers=a.id==='deer'?'<path d="M45 29 L41 10 M42 17 L33 12 M75 29 L79 10 M78 17 L87 12" stroke="#725642" stroke-width="4" fill="none" stroke-linecap="round"/>':'';
+     const tail=a.id==='dog'?`<path class="tail" d="M77 84 C106 79 101 60 89 66 C83 70 85 78 92 76" stroke="${c}" stroke-width="10" fill="none"/>`:a.id==='cat'?`<path class="tail" d="M76 89 Q106 93 98 65" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>`:'';
+     art=tail+feet+`<ellipse cx="60" cy="79" rx="28" ry="27" fill="${c}"/><ellipse class="arm" cx="32" cy="77" rx="9" ry="15" fill="${c}"/><ellipse cx="88" cy="77" rx="9" ry="15" fill="${c}"/>`;
+     if(a.id==='bear'&&!back)art+='<path d="M42 73 L60 86 L78 73 L73 71 L60 79 L47 71Z" fill="#f3e7c8"/>';
+     if(a.id==='cat'||a.id==='deer')art+=[[-16,73],[17,77],[-12,89],[11,94],[0,70]].map(([x,y])=>`<ellipse cx="${60+x}" cy="${y}" rx="3" ry="4" fill="${a.id==='deer'?'#fff3d4':'#745237'}"/>`).join('');
+     art+=`<g class="head" fill="${c}">${antlers}${ears}<ellipse cx="60" cy="42" rx="31" ry="27"/>`;
+     if(!back){art+=`<ellipse cx="60" cy="56" rx="18" ry="12" fill="${a.id==='bear'?'#bca68c':cream}"/>${eyes}<ellipse cx="37" cy="54" rx="5" ry="3" fill="#d88e7a" opacity=".55"/><ellipse cx="83" cy="54" rx="5" ry="3" fill="#d88e7a" opacity=".55"/>`;if(a.id==='cat')art+='<path d="M51 22 L54 36 M69 22 L66 36" stroke="#f6dfb5" stroke-width="4"/>';}
+     else if(a.id==='cat')art+='<ellipse cx="36" cy="27" rx="4" ry="6" fill="#fff3d4"/><ellipse cx="84" cy="27" rx="4" ry="6" fill="#fff3d4"/>';
+     art+='</g>';
+   }else if(a.id==='pangolin'){
+     art=`<path class="tail" d="M70 82 Q101 85 104 109 Q87 108 65 97" fill="${c}" stroke="#917254" stroke-width="2"/>${feet}<ellipse cx="60" cy="74" rx="29" ry="30" fill="${c}"/>`;
+     art+=[55,67,79,91].map((y,i)=>[43,58,73].map(x=>`<path d="M${x+(i%2)*3-7} ${y-4} q7 14 14 0" fill="none" stroke="#8c6c50" stroke-width="2"/>`).join('')).join('');
+     art+=`<g class="head"><path d="M33 43 Q37 15 61 22 Q87 20 90 47 L65 62 Q45 60 33 43" fill="${c}"/>${!back?eyes:''}</g><ellipse class="arm" cx="33" cy="75" rx="7" ry="13" fill="${c}"/>`;
+   }else if(a.id==='magpie'||a.id==='hawk'){
+     const magpie=a.id==='magpie';
+     art=`<path class="tail" d="M48 75 L45 114 L55 110 L62 116 L74 109 L72 77" fill="${magpie?'#3276b5':'#76685b'}" stroke="${magpie?'#e7eff4':'#c1ae92'}" stroke-width="3"/>
+     <path class="leg a" d="M46 89 L43 99 L35 99 M43 99 L50 101" stroke="${magpie?'#d87854':'#c59c4e'}" stroke-width="4" fill="none"/><path class="leg b" d="M74 89 L77 99 L85 99 M77 99 L70 101" stroke="${magpie?'#d87854':'#c59c4e'}" stroke-width="4" fill="none"/>
+     <ellipse cx="60" cy="68" rx="26" ry="29" fill="${c}"/><path class="wing left" d="M37 55 Q12 54 13 81 Q26 87 41 73" fill="${magpie?'#2e61a0':'#70675f'}"/><path class="wing right" d="M83 55 Q108 54 107 81 Q94 87 79 73" fill="${magpie?'#2e61a0':'#70675f'}"/>`;
+     if(!magpie&&!back)art+='<ellipse cx="60" cy="73" rx="16" ry="20" fill="#ede2cb"/><path d="M49 66h22 M47 73h26 M49 80h22 M52 87h16" stroke="#8d7156" stroke-width="3"/>';
+     art+=`<g class="head"><circle cx="60" cy="36" r="24" fill="${magpie?'#303b42':c}"/>${!magpie?'<path d="M63 18 L69 5 L72 21" fill="#635b53"/>':''}`;
+     if(!back)art+=`<circle cx="49" cy="35" r="5" fill="#e2b852"/><circle cx="71" cy="35" r="5" fill="#e2b852"/><circle cx="49" cy="35" r="2" fill="#222"/><circle cx="71" cy="35" r="2" fill="#222"/><path d="M53 43 L67 43 L60 53Z" fill="${magpie?'#d96545':'#5b5345'}"/>`;
+     art+='</g>';
+   }else{
+     art=`<path d="M87 98 C39 116 20 90 54 79 C92 67 95 99 61 99" stroke="#805f42" stroke-width="19" stroke-linecap="round" fill="none"/><path d="M87 98 C39 116 20 90 54 79 C92 67 95 99 61 99" stroke="${c}" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M40 89 l8 -8 8 8Z M60 80 l8 -8 8 8Z M76 97 l8 -8 8 8Z" fill="#69503b"/>
+     <g class="head"><path d="M43 82 Q39 54 43 40 L76 40 Q84 61 72 85" fill="${c}"/><path d="M29 40 Q33 28 52 27 L60 20 L68 27 Q87 28 91 40 Q85 63 60 64 Q35 63 29 40" fill="${c}"/>${!back?eyes:'<path d="M47 28 L60 45 L73 28" fill="#73533c"/>'}</g>`;
+   }
+   const scarf=palette[opts.scarf];if(scarf)art+=`<path d="M37 61 Q60 70 83 61 L81 68 Q60 76 39 68Z M72 68 L82 85 L69 80 L65 70" fill="${scarf}"/>`;
+   return `<svg class="tc-svg" data-kind="${a.id}" data-motion="${state}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="108" rx="34" ry="6" fill="#222c2220"/><g class="body">${art}</g><g class="spark" fill="#cc9743"><path d="M14 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z M102 20l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g></svg>`;
+ }
+ const getAnimal=id=>animals.find(a=>a.id===id)||animals[0];
+ const grid=dialog.querySelector('.tc-grid'),preview=document.getElementById('tc-preview');
+ animals.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='tc-card';b.dataset.animal=a.id;b.innerHTML=svg(a,{scarf:'none'})+'<span>'+a.name+'</span>';b.addEventListener('click',()=>{draft.id=a.id;renderEditor();});grid.appendChild(b);});
+ function renderEditor(){
+   const a=getAnimal(draft.id);preview.innerHTML=svg(a,draft,motion,backView);
+   grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.animal===draft.id)));
+   document.getElementById('tc-category').textContent=a.tag;document.getElementById('tc-story-title').textContent=a.title;document.getElementById('tc-story-text').textContent=a.story;
+   const link=document.getElementById('tc-source');link.href=a.url;link.textContent=a.source+' ↗';
+   document.getElementById('tc-caption').textContent='遊戲動作：'+a.gait+(backView?'　目前為跟隨視角。':'');
+   dialog.querySelectorAll('[data-motion]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(b.dataset.motion===motion));});
+ }
+ let displayMotion='';
+ function renderAvatar(force=false){
+   const now=Date.now();const state=now<celebrateUntil?'celebrate':now<movingUntil?'walk':'rest';
+   avatar.hidden=!settings.visible;overlay.querySelector('.walk-feet')?.classList.toggle('tc-has-pet',settings.visible);
+   if(force||state!==displayMotion){avatar.innerHTML=svg(getAnimal(settings.id),settings,state,true);displayMotion=state;}
+   const label=settings.name||getAnimal(settings.id).name;openBtn.textContent=label+' · 旅伴';openBtn.setAttribute('aria-label','選擇旅伴，目前是'+label);
+ }
+ function openEditor(){if(dialog.open)return;returnFocus=document.activeElement;document.getElementById('tc-save-status').textContent='';backView=false;document.getElementById('tc-back').checked=false;draft={...settings};motion='walk';document.getElementById('tc-name').value=draft.name;document.getElementById('tc-scarf').value=draft.scarf;document.getElementById('tc-visible').checked=draft.visible;renderEditor();dialog.showModal();}
+ openBtn.addEventListener('click',openEditor);mainBtn.addEventListener('click',openEditor);
+ document.getElementById('tc-back').addEventListener('change',e=>{backView=e.target.checked;renderEditor();});
+ dialog.querySelector('.tc-close').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('close',()=>returnFocus?.focus());
+ dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
+ dialog.querySelectorAll('button[data-motion]').forEach(b=>b.addEventListener('click',()=>{motion=b.dataset.motion;renderEditor();}));
+ document.getElementById('tc-name').addEventListener('input',e=>{draft.name=e.target.value.slice(0,16);});
+ document.getElementById('tc-scarf').addEventListener('change',e=>{draft.scarf=e.target.value;renderEditor();});
+ document.getElementById('tc-visible').addEventListener('change',e=>{draft.visible=e.target.checked;});
+ dialog.querySelector('.tc-use').addEventListener('click',()=>{settings={...draft};let stored=true;try{localStorage.setItem(KEY,JSON.stringify(settings));}catch{stored=false;}renderAvatar(true);if(stored){dialog.close();if(!overlay.classList.contains('show'))walkFab?.click();}else document.getElementById('tc-save-status').textContent='已套用旅伴；瀏覽器目前無法儲存設定，重新開啟頁面後可能需要再選一次。';});
+ // The map's accepted GPS updates drive the gait; no second GPS subscription.
+ document.addEventListener('taiwan-companion-move',e=>{movingUntil=e.detail?.moving?Date.now()+3500:0;renderAvatar();});
+ document.addEventListener('taiwan-companion-discovery',()=>{celebrateUntil=Date.now()+2400;renderAvatar();});
+ // Opening the overlay never fabricates movement; a deliberate preview is available in the editor.
+ let timer=null;const observe=()=>{if(overlay.classList.contains('show')&&!document.hidden){renderAvatar();if(!timer)timer=setInterval(renderAvatar,500);}else{clearInterval(timer);timer=null;movingUntil=0;celebrateUntil=0;}};
+ new MutationObserver(observe).observe(overlay,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',observe);
+ renderAvatar(true);observe();
+ // Accessible from the isolated demo harness, without exposing application GPS data.
+ window.TaiwanCompanions={open:openEditor,animals:animals.map(({id,name})=>({id,name}))};
+})();
+</script>
 </body>
 </html>
+
