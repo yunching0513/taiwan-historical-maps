@@ -63,7 +63,7 @@ sw = sw.replace(
     "          .filter(k => k.startsWith('tw-beta-'))")
 # beta has its own version line so channels rev independently
 sw = re.sub(r"const CACHE_VERSION = '[^']+'; //.*",
-            "const CACHE_VERSION = 'beta19-2026-11-30'; // walk rotation fix",
+            "const CACHE_VERSION = 'beta20-2026-12-01'; // Taiwan animal companions",
             sw, count=1)
 sw = sw.replace("""const SHELL_URLS = [
   './',
@@ -103,3 +103,4 @@ manifest = {
     json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
 
 print('beta/ built:', sorted(p.name for p in beta.iterdir()))
+

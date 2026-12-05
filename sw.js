@@ -15,7 +15,7 @@
  * - Bumping CACHE_VERSION invalidates the old cache on the next page load.
  */
 
-const CACHE_VERSION = 'v91-2026-11-30'; // 漫遊轉向不再露出硬邊：改在畫布內旋轉地圖
+const CACHE_VERSION = 'v92-2026-12-01'; // Taiwan animal companions
 const SHELL_CACHE = `tw-historical-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `tw-historical-runtime-${CACHE_VERSION}`;
 const TILE_CACHE = `tw-historical-tiles-${CACHE_VERSION}`;
@@ -204,3 +204,4 @@ async function maybeEvict(cache) {
     evicting = false;
   }
 }
+
