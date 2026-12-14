@@ -27,7 +27,8 @@ npx cap add ios      # 產生 ios/ 原生專案
 npx cap open ios     # 用 Xcode 打開
 ```
 
-> 之後 `ios/` 資料夾請 commit 進 git（裡面會累積你的設定）。
+> `ios/` 已在 2026-12 commit 進 repo（含 iOS 15 最低版本、UIScene、定位權限說明等設定），**不需要再 `npx cap add ios`**。
+> 新電腦或重新 clone 後：`npm install && npm run sync-www && npx cap sync ios`（會自動 `pod install`），再 `npx cap open ios`。
 
 ## 2. Xcode 內必做的設定
 

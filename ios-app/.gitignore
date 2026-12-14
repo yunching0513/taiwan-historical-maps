@@ -1,2 +1,17 @@
 node_modules/
 www/
+
+# 以下由工具重新產生，不進版控
+# CocoaPods 套件：npx cap sync ios（會跑 pod install）重新下載
+ios/App/Pods/
+# 內嵌網頁副本與設定：npx cap copy ios 由 www/ 產生
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+# Xcode 個人設定與編譯暫存
+**/xcuserdata/
+*.xcuserstate
+ios/App/build/
+ios/DerivedData/
+# 手動修改時留下的備份
+*.bak

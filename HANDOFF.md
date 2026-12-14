@@ -80,7 +80,7 @@ Xcode：
 - 出口合規：只使用標準加密（HTTPS），屬豁免。
 - **最低版本已改成 iOS 15.0**（2026-11）：新版 Xcode 不再接受 14.0。`ios/App/Podfile` 的 `platform :ios` 與 post_install 都強制 15.0，專案的 `IPHONEOS_DEPLOYMENT_TARGET` 也是 15.0。
 - **已加上 UIScene 生命週期**（2026-11）：新版 iOS 對沒採用 UIScene 的 App 會在啟動時直接中斷（停在 AppDelegate、主控台提到 scene-based life cycle）。做法是 `Info.plist` 加 `UIApplicationSceneManifest`（Default Configuration、`$(PRODUCT_MODULE_NAME).SceneDelegate`、storyboard `Main`），並在 `AppDelegate.swift` 末尾加一個空的 `SceneDelegate` class。重建 ios 專案時這兩項都要重做。
-- iOS 專案（`ios-app/ios/`）只存在吳昀慶的 Mac 上（`~/taiwan-historical-maps/ios-app/ios`），不在 repo 裡。打包時網頁檔從乾淨的 `~/thm-build` 複製進 `ios-app/www`，再 `npx cap copy ios`。
+- iOS 專案（`ios-app/ios/`）已進 repo（2026-12）。Pods 與內嵌網頁副本不進版控，由 `npx cap sync ios` 重新產生。打包流程：`cd ios-app && npm install && npm run sync-www && npx cap sync ios && npx cap open ios`。專案檔裡的 Apple Team ID 是公開資訊（已簽署的 App 裡就看得到），不是祕密。
 
 ## 待辦（依優先順序）
 
