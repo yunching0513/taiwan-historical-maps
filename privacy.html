@@ -254,8 +254,8 @@
     <div class="sec-label"><span class="num">01a — Contributions</span><span class="en">optional submissions</span></div>
     <h2>自願投稿與位置更正</h2>
     <p>按下送出前，你可自行決定是否投稿，不投稿也可使用 App。位置更正可包含備註與你選擇送出的地圖中心座標；老照片投稿會傳送你選擇的照片及選填的署名、聯絡方式與備註。送出時也會附上明信片編號、名稱及原有標記座標、投稿類型、時間、介面語言與瀏覽器識別字串。不會隨這個表單上傳你的整段 GPS 散策軌跡。</p>
-    <p>資料透過 HTTPS 傳給 Google Apps Script，由開發者用於核對明信片、審核照片、聯絡投稿者或處理更正。表單紀錄由 Google 試算表承接，照片可存於 Google 雲端硬碟，供審核及保留來源紀錄。投稿不會一送出就顯示在公開卡冊；若採用照片或署名，公開用途與署名應先取得你的同意。不會將選填的聯絡方式當作公開署名。未能送出時，App 可能留在本機佇列並在恢復連線後重試。</p>
-    <div class="en-block" lang="en">Submitting is optional. A correction can include notes and a map-centre coordinate you choose to send. A photo contribution includes the selected image and any optional name, contact information and notes you enter. The request also includes the postcard identifier, title and existing pin coordinates, submission type and time, interface language, and browser user agent. It does not attach your GPS walk track. Submissions go over HTTPS to Google Apps Script for the developer to review, correct postcard records, or follow up. Reports are handled in Google Sheets and photos can be stored in Google Drive for review and source records. Submitting does not immediately publish the item. Public use of a photo or credit requires your agreement; optional contact details are not used as public credit. Unsent submissions can queue on your device and retry when connected.</div>
+    <p>資料透過 HTTPS 傳給 Google Apps Script，由開發者用於核對明信片、審核照片、聯絡投稿者或處理更正。表單紀錄存於 Google 試算表，照片存於 Google 雲端硬碟，供審核及保留來源紀錄。開發者是唯一有權查看這份試算表與照片資料夾的人，沒有另與共同審核者分享。投稿不會一送出就顯示在公開卡冊；若採用照片或署名，公開用途與署名應先取得你的同意。不會將選填的聯絡方式當作公開署名。未能送出時，App 可能留在本機佇列並在恢復連線後重試。</p>
+    <div class="en-block" lang="en">Submitting is optional. A correction can include notes and a map-centre coordinate you choose to send. A photo contribution includes the selected image and any optional name, contact information and notes you enter. The request also includes the postcard identifier, title and existing pin coordinates, submission type and time, interface language, and browser user agent. It does not attach your GPS walk track. Submissions go over HTTPS to Google Apps Script for the developer to review, correct postcard records, or follow up. Reports are stored in Google Sheets and photos in Google Drive for review and source records. The developer is the only person granted access to the spreadsheet and photo folder. Submitting does not immediately publish the item. Public use of a photo or credit requires your agreement; optional contact details are not used as public credit. Unsent submissions can queue on your device and retry when connected.</div>
   </section>
 
   <section>
@@ -298,8 +298,8 @@
       <li><strong>刪除單一路線</strong>：清單中按「刪除」即移除該路線與其所有照片。</li>
       <li><strong>清空全部</strong>：瀏覽器設定 → 清除網站資料；或 PWA 主畫面長按 → 移除 App；或開 console 執行 <code>localStorage.clear(); indexedDB.deleteDatabase('taiwanOldMaps')</code></li>
     </ul>
-    <p>本機資料由你在裝置上管理；清除裝置資料不會刪除開發者已收到的投稿。若要查詢、更正、撤回或刪除已送出的投稿，請用下方電子郵件提供明信片名稱和大約送出時間，方便辨識；不用再附照片或在公開 Issue 留下個資。投稿功能沒有固定的自動刪除倒數，已送出的資料可用於審核及來源紀錄。
-    </p><div class="en-block" lang="en">Clearing your device does not remove a contribution the developer already received. To access, correct, withdraw or request deletion of a contribution, use the private email address below and include the postcard name and approximate submission date. Do not reattach personal material or post it in a public issue. The submission workflow has no fixed automatic deletion timer; received material can be kept for review and source records.</div>
+    <p>本機資料由你在裝置上管理；清除裝置資料不會刪除開發者已收到的投稿。若要查詢、更正、撤回或刪除已送出的投稿，請用下方電子郵件提供明信片名稱和大約送出時間，方便辨識；不用再附照片或在公開 Issue 留下個資。已送出的投稿沒有固定刪除期限，可保留作為審核及來源紀錄。
+    </p><div class="en-block" lang="en">Clearing your device does not remove a contribution the developer already received. To access, correct, withdraw or request deletion of a contribution, use the private email address below and include the postcard name and approximate submission date. Do not reattach personal material or post it in a public issue. There is no fixed deletion deadline for submissions. Received material can be kept for review and source records.</div>
   </section>
 
   <section>
