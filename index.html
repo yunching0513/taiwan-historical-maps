@@ -515,6 +515,8 @@
   .layer-row.active .row-zh { color: var(--ink); }
 
   .row-head {
+    appearance: none; background: none; border: 0; width: 100%;
+    color: inherit; font: inherit; text-align: start; cursor: pointer;
     display: grid;
     grid-template-columns: 32px 1fr auto;
     gap: 14px;
@@ -812,8 +814,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 32px;            /* invisible 32-px-wide hit area */
-    margin-left: -14px;     /* centre the visible vermilion line */
+    width: 44px;            /* touch target around the visible line */
+    margin-left: -20px;
     z-index: 999;
     background: transparent;
     cursor: ew-resize;
@@ -825,14 +827,39 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 14px;
+    left: 20px;
     width: 4px;
     background: var(--indigo);
     box-shadow: 0 0 0 1px rgba(193, 95, 60, 0.4),
                 0 0 14px 2px rgba(193, 95, 60, 0.3);
     pointer-events: none;
   }
-  /* .compare-handle removed — clean line only */
+  .compare-divider:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .compare-divider::after {
+    content: '↔'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--ink); color: var(--paper); font: 700 20px var(--mono);
+    box-shadow: 0 2px 10px rgba(31,29,25,.3); pointer-events: none;
+  }
+  .stroll-starter {
+    padding: 12px; margin: 8px 0 12px; border: 1px solid var(--stone);
+    border-left: 3px solid var(--vermilion); border-radius: 8px; background: var(--paper-2);
+    color: var(--ink); font-family: var(--zh-sans);
+  }
+  .stroll-starter strong { display: block; font-size: var(--fs-md); }
+  .stroll-starter p { font-size: var(--fs-sm); line-height: 1.5; margin: 4px 0 8px; }
+  .stroll-starter .ob-btn { min-height: 44px; }
+  #starter-onboard { margin-top: 12px; min-height: 44px; }
+  .stroll-guide {
+    position: absolute; z-index: 1005; left: 50%; transform: translateX(-50%);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 150px);
+    width: max-content; max-width: min(320px, calc(100vw - 28px));
+    padding: 8px 14px; border: 1px solid var(--stone); border-radius: 8px;
+    text-align: center; background: var(--paper); color: var(--ink);
+    font: var(--fs-sm)/1.5 var(--zh-sans); pointer-events: none;
+  }
+  .stroll-guide[hidden] { display: none; }
+  .pc-draw-distinction { font: var(--fs-sm)/1.5 var(--zh-sans); margin-top: 5px; color: var(--graphite); }
   .compare-side-label {
     position: absolute;
     top: 50%;
@@ -4229,6 +4256,11 @@
       <span class="en" data-i18n="sec.strata.sub" data-i18n-hide-empty="1">historical layers</span>
     </summary>
 
+    <div class="stroll-starter">
+      <strong data-i18n="starter.title">第一枚讀圖章</strong>
+      <p id="starter-status" data-i18n="starter.body">用對照拉條看看同一個地方的變化。不用定位。</p>
+      <button type="button" class="ob-btn" id="starter-launch" data-i18n="starter.start">試一次地圖對照</button>
+    </div>
     <div class="strata-actions">
       <button type="button" class="strata-act" id="btn-compare">
         <span data-i18n="strata.compare">對照拉條</span><span class="en" data-i18n="strata.compare.sub" data-i18n-hide-empty="1">Swipe Compare</span>
@@ -4307,6 +4339,7 @@
     <div class="pc-draw" id="pc-draw">
       <button type="button" class="pc-draw-btn" id="pc-draw-btn">🎴 抽一張明信片</button>
       <div class="pc-draw-hint" id="pc-draw-hint"></div>
+      <p class="pc-draw-distinction" data-i18n="pc.draw.distinction">遠端抽卡可以看故事，不算到訪。開啟定位並走到現場 50 公尺內，才會記為實地收藏。</p>
     </div>
     </details>
 
@@ -4416,7 +4449,10 @@
 <!-- Swipe-compare divider + side labels -->
 <div class="compare-side-label left" id="compare-label-left" data-i18n="compare.now">NOW</div>
 <div class="compare-side-label right" id="compare-label-right" data-i18n="compare.then">THEN</div>
-<div class="compare-divider" id="compare-divider" hidden></div>
+<div class="compare-divider" id="compare-divider" role="slider" tabindex="0"
+     aria-label="地圖對照拉條" data-i18n="starter.slider" data-i18n-attr="aria-label"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+<div class="stroll-guide" id="starter-guide" role="status" hidden></div>
 <button type="button" class="compare-exit" id="compare-exit" hidden data-i18n="compare.exit">✕ 結束對照</button>
 
 <!-- 時光快轉：年代大字浮層 -->
@@ -4483,7 +4519,7 @@
     <div class="wpc-year" id="wpc-year">—</div>
     <p class="wpc-desc" id="wpc-desc"></p>
     <a class="wpc-source" id="wpc-source" target="_blank" rel="noopener">—</a>
-    <div class="wpc-hint" data-i18n="wpc.hint">走到現場 50 公尺內，就能把它收進你的圖鑑</div>
+    <div class="wpc-hint" data-i18n="pc.draw.distinction">遠端抽卡可以看故事，不算到訪。開啟定位並走到現場 50 公尺內，才會記為實地收藏。</div>
     <div class="wpc-actions">
       <button type="button" class="ob-btn" id="wpc-download" data-i18n="pc.download">下載</button>
       <button type="button" class="ob-btn" id="wpc-dismiss" data-i18n="wpc.close">開始散策</button>
@@ -4512,7 +4548,7 @@
 </div>
 
 <!-- First-run onboarding tour -->
-<div class="ob-overlay" id="ob-overlay" aria-hidden="true">
+<div class="ob-overlay" id="ob-overlay" aria-hidden="true" inert>
   <div class="ob-card" role="dialog" aria-modal="true" aria-labelledby="ob-title-1">
     <button type="button" class="ob-skip" id="ob-skip" data-i18n="ob.skip">略過</button>
 
@@ -4520,6 +4556,7 @@
       <div class="ob-kicker">01 / 04 · Welcome</div>
       <h2 class="ob-title" id="ob-title-1" data-i18n="ob.s1.title">歡迎來到 舊地圖散策</h2>
       <p class="ob-body" data-i18n="ob.s1.body">把 1897 年以來的 29 張臺灣歷史地圖，疊在今日的街道上。你腳下的馬路，百年前可能是水圳、糖鐵，或一座消失的聚落。</p>
+      <button type="button" class="ob-btn" id="starter-onboard" data-i18n="starter.start">試一次地圖對照</button>
       <div class="ob-years"><span class="y">1904</span><span class="line"></span><span class="y">1944</span><span class="line"></span><span class="y">2003</span><span class="line"></span><span class="y">NOW</span></div>
       <div class="ob-lang-row">
         <button type="button" class="lang-pill" data-lang="zh" title="繁體中文">繁中</button>
@@ -4987,6 +5024,14 @@
       'ob.prev': '上一步',
       'ob.start': '開始散策',
       'ob.help.aria': '操作說明',
+      'starter.title': '第一枚讀圖章',
+      'starter.body': '用對照拉條看看同一個地方的變化。不用定位。',
+      'starter.start': '試一次地圖對照',
+      'starter.move': '左右拖動拉條，也可以按方向鍵。找找道路或水路有沒有變化。',
+      'starter.done': '✓ 完成拉條練習，取得第一枚讀圖章',
+      'starter.replay': '再玩一次地圖對照',
+      'starter.slider': '地圖對照拉條',
+      'pc.draw.distinction': '遠端抽卡可以看故事，不算到訪。開啟定位並走到現場 50 公尺內，才會記為實地收藏。',
       'ob.s1.title': '歡迎來到 舊地圖散策',
       'ob.s1.body': '把 1897 年以來的 29 張臺灣歷史地圖，疊在今日的街道上。你腳下的馬路，百年前可能是水圳、糖鐵，或一座消失的聚落。',
       'ob.s2.title': '拉開今昔',
@@ -5272,6 +5317,14 @@
       'ob.prev': 'Back',
       'ob.start': 'Start strolling',
       'ob.help.aria': 'How it works',
+      'starter.title': 'First map-reading stamp',
+      'starter.body': 'Compare the same place on two maps. No location access needed.',
+      'starter.start': 'Try the map comparison',
+      'starter.move': 'Drag the divider or use the arrow keys. See if a road or waterway has changed.',
+      'starter.done': '✓ Comparison practice complete · First map-reading stamp earned',
+      'starter.replay': 'Try the comparison again',
+      'starter.slider': 'Map comparison divider',
+      'pc.draw.distinction': 'Drawing a postcard lets you read its story. To collect it in person, turn on location and walk within 50 m of the site.',
       'ob.s1.title': 'Welcome to Old-Map Stroll',
       'ob.s1.body': 'Overlay 29 historical maps of Taiwan (1897 onward) on today\'s streets. The road under your feet may once have been an irrigation canal, a sugar railway, or a vanished village.',
       'ob.s2.title': 'Slide between eras',
@@ -5557,6 +5610,14 @@
       'ob.prev': '戻る',
       'ob.start': '散策を始める',
       'ob.help.aria': '使い方',
+      'starter.title': 'はじめての地図スタンプ',
+      'starter.body': '同じ場所を2枚の地図で見比べます。位置情報は不要です。',
+      'starter.start': '地図を見比べる',
+      'starter.move': '境界線をドラッグするか矢印キーを押して、道や水路の変化を探しましょう。',
+      'starter.done': '✓ 地図比較の練習が完了 · はじめての地図スタンプを獲得',
+      'starter.replay': 'もう一度見比べる',
+      'starter.slider': '地図比較スライダー',
+      'pc.draw.distinction': '絵葉書を引くと、その場所の物語を読めます。現地で集めるには、位置情報をオンにして50 m以内に近づいてください。',
       'ob.s1.title': '旧地図散策へようこそ',
       'ob.s1.body': '1897年以降の台湾歴史地図29枚を、今日の街並みに重ねます。足元の道は、百年前は水路や製糖鉄道、消えた集落だったかもしれません。',
       'ob.s2.title': '今と昔をスライド比較',
@@ -5682,6 +5743,9 @@
     currentLang = lang;
     try { localStorage.setItem('taiwanOldMaps.lang', lang); } catch {}
     applyI18n();
+    if (compareMode) {
+      setCompareLabels(HISTORICAL_MAPS.find(m => m.id === compareLeftId), HISTORICAL_MAPS.find(m => m.id === activeId));
+    }
     // Re-render dynamic widgets that bake t() into their output.
     try { typeof renderTraceList === 'function' && renderTraceList(); } catch {}
     try { typeof renderPackList === 'function' && renderPackList(); } catch {}
@@ -6018,13 +6082,27 @@
       if (def.hintZoom && map.getZoom() > def.hintZoom + 1) showPostcardToast(t('layer.zoomhint'), 4200);
     }
 
-    document.querySelectorAll('.layer-row').forEach(row => {
-      row.classList.toggle('active', row.dataset.id === activeId);
-    });
     updateLayerChip();
   }
 
   function updateLayerChip() {
+    document.querySelectorAll('.layer-row').forEach(row => {
+      const def = HISTORICAL_MAPS.find(m => m.id === row.dataset.id);
+      if (!def) return;
+      const isActive = def.id === activeId;
+      const label = currentLang === 'en' ? def.en : def.label;
+      row.classList.toggle('active', isActive);
+      const button = row.querySelector('.row-head');
+      if (button) {
+        button.setAttribute('aria-pressed', String(isActive));
+        button.setAttribute('aria-label', `${def.year} ${label}`);
+      }
+      const slider = row.querySelector('input.opa');
+      if (slider) {
+        slider.disabled = !isActive;
+        slider.setAttribute('aria-label', `${t('walk.opacity')} · ${def.year} ${label}`);
+      }
+    });
     const chip = document.getElementById('layer-chip');
     if (!chip) return;
     const def = activeId && HISTORICAL_MAPS.find(m => m.id === activeId);
@@ -6045,7 +6123,10 @@
   function setOpacity(id, val) {
     opacities[id] = val;
     if (layerCache[id]) layerCache[id].setOpacity(val);
-    const lbl = document.querySelector(`.layer-row[data-id="${id}"] .opa-val`);
+    const row = document.querySelector(`.layer-row[data-id="${id}"]`);
+    const slider = row?.querySelector('input.opa');
+    const lbl = row?.querySelector('.opa-val');
+    if (slider) slider.value = val;
     if (lbl) lbl.textContent = Math.round(val * 100) + ' %';
   }
 
@@ -6077,11 +6158,11 @@
         if (hm.id === activeId) row.classList.add('active');
         const partialHint = hm.partial ? '<span class="row-tag" title="僅部分地區有覆蓋">partial</span>' : '';
         row.innerHTML = `
-          <div class="row-head">
+          <button type="button" class="row-head">
             <span class="row-n">${pad2(layerIndex)}</span>
             <span class="row-zh">${hm.label}${partialHint}</span>
             <span class="row-year">${hm.year}</span>
-          </div>
+          </button>
           <div class="row-en">${hm.en}</div>
           <div class="opacity-slot">
             <div class="opacity-slot-inner">
@@ -6104,6 +6185,7 @@
     });
   }
   buildLayerPanel();
+  updateLayerChip();
 
   // ── Mobile bottom-sheet toggle ──────────────────
   const panelEl = document.getElementById('panel');
@@ -7015,14 +7097,58 @@
     const mapEl = document.getElementById('map');
     const rect = mapEl.getBoundingClientRect();
     compareDivider.style.left = (rect.left + rect.width * compareX - 2) + 'px';
+    compareDivider.setAttribute('aria-valuenow', Math.round(compareX * 100));
   }
 
   // Restore historical layer opacity after exiting compare mode
   let compareSavedOpacity = null;
+  const STARTER_STAMP_KEY = 'taiwanOldMaps.mapReadingStamp';
+  const starterGuide = document.getElementById('starter-guide');
+  const starterStatus = document.getElementById('starter-status');
+  const starterLaunch = document.getElementById('starter-launch');
+  let starterRunning = false;
+  let compareReturnFocus = null;
+  let compareOpenedPanel = false;
+  let starterStartX = 0.5;
+  let starterEarned = false;
+  try { starterEarned = localStorage.getItem(STARTER_STAMP_KEY) === '1'; } catch {}
 
-  function setCompareMode(on) {
+  function starterText(el, key) {
+    el.dataset.i18n = key;
+    el.textContent = t(key);
+  }
+
+  function paintStarter() {
+    starterText(starterStatus, starterEarned ? 'starter.done' : 'starter.body');
+    starterText(starterLaunch, starterEarned ? 'starter.replay' : 'starter.start');
+  }
+  paintStarter();
+
+  function launchStarter(trigger) {
+    const freshLayer = !activeId;
+    if (freshLayer) {
+      // For limited-coverage outlying islands, start with the broad military map.
+      setActive(currentCity.outlying ? 'am50k_1944' : 'jm20k_1904');
+    }
+    if (!compareMode) setCompareMode(true, { modernLeft: freshLayer });
+    if (!compareMode) return;
+    compareReturnFocus = trigger;
+    compareOpenedPanel = isMobile() && !panelEl.classList.contains('peek');
+    if (isMobile()) setPeek(true);
+    starterRunning = true;
+    starterStartX = compareX;
+    starterText(starterGuide, 'starter.move');
+    starterGuide.hidden = false;
+    compareDivider.focus({ preventScroll: true });
+  }
+
+  starterLaunch.addEventListener('click', () => launchStarter(starterLaunch));
+
+  function setCompareMode(on, { modernLeft = false } = {}) {
+    const exit = document.getElementById('compare-exit');
+    const restoreFocus = !on && (document.activeElement === compareDivider || document.activeElement === exit);
     compareMode = on;
-    document.getElementById('compare-exit').hidden = !on;
+    exit.hidden = !on;
     compareBtn.classList.toggle('active', on);
     document.body.classList.toggle('compare-active', on);
     compareDivider.hidden = !on;
@@ -7042,10 +7168,12 @@
       // divider; remember the user's previous opacity to restore on exit.
       compareSavedOpacity = opacities[activeId];
       setOpacity(activeId, 1);
-      setupCompareLeftLayer(); // 左側：上一個年代的古地圖（若有）
+      setupCompareLeftLayer(modernLeft); // 新手未選圖層時先與現代底圖比較
       updateCompareDividerPos();
       applyCompareClip();
     } else {
+      starterRunning = false;
+      starterGuide.hidden = true;
       // Restore previous opacity
       teardownCompareLeftLayer();
       if (activeId && compareSavedOpacity != null) {
@@ -7054,6 +7182,12 @@
       }
       resetCompareLabels();
       applyCompareClip(); // clear
+      if (restoreFocus) {
+        if (compareOpenedPanel) setPeek(false);
+        (compareReturnFocus || compareBtn).focus({ preventScroll: true });
+      }
+      compareReturnFocus = null;
+      compareOpenedPanel = false;
     }
   }
 
@@ -7072,11 +7206,11 @@
       .sort((a, b) => parseInt(b.year) - parseInt(a.year));
     return earlier.find(sharp) || last || earlier[0] || null;
   }
-  function setupCompareLeftLayer() {
+  function setupCompareLeftLayer(modernLeft = false) {
     const maps = HISTORICAL_MAPS;
     const idx = maps.findIndex(m => m.id === activeId);
     const curDef = maps[idx];
-    const prevDef = pickCompareLeft();
+    const prevDef = modernLeft ? null : pickCompareLeft();
     if (prevDef) {
       compareLeftId = prevDef.id;
       if (!layerCache[compareLeftId]) {
@@ -7119,7 +7253,12 @@
 
   compareBtn.addEventListener('click', () => {
     setCompareMode(!compareMode);
-    if (compareMode && isMobile()) setPeek(true);
+    if (compareMode) {
+      compareReturnFocus = compareBtn;
+      compareOpenedPanel = isMobile() && !panelEl.classList.contains('peek');
+      if (isMobile()) setPeek(true);
+      compareDivider.focus({ preventScroll: true });
+    }
   });
   document.getElementById('compare-exit').addEventListener('click', () => setCompareMode(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && compareMode) setCompareMode(false); });
@@ -7135,10 +7274,30 @@
     // divider all the way to either edge for a full "before" or "after"
     // view. The swap button stays half-visible at the extremes so the
     // user can still grab and drag it back to the centre.
-    compareX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    if (rect.width > 0) moveCompareDivider((clientX - rect.left) / rect.width);
+  }
+
+  function moveCompareDivider(nextX) {
+    compareX = Math.max(0, Math.min(1, nextX));
     updateCompareDividerPos();
     applyCompareClip();
+    if (starterRunning && Math.abs(compareX - starterStartX) >= 0.099) {
+      starterRunning = false;
+      starterEarned = true;
+      try { localStorage.setItem(STARTER_STAMP_KEY, '1'); } catch {}
+      paintStarter();
+      starterText(starterGuide, 'starter.done');
+    }
   }
+
+  compareDivider.addEventListener('keydown', e => {
+    if (!compareMode) return;
+    const delta = { ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1 }[e.key];
+    if (delta === undefined && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    e.stopPropagation();
+    moveCompareDivider(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : compareX + delta);
+  });
 
   if (window.PointerEvent) {
     compareDivider.addEventListener('pointerdown', e => {
@@ -8872,7 +9031,7 @@
       'taiwanOldMaps.openSections', 'taiwanOldMaps.showPostcardMarkers', 'taiwanOldMaps.tlSpeed',
       'taiwanOldMaps.theme', 'taiwanOldMaps.pcFont', 'taiwanOldMaps.sound',
       'taiwanOldMaps.soundVol', 'taiwanOldMaps.soundMinimal',
-      'taiwanOldMaps.lang', 'taiwanOldMaps.lastCity', 'taiwanOldMaps.onboarded',
+      'taiwanOldMaps.lang', 'taiwanOldMaps.lastCity', 'taiwanOldMaps.onboarded', STARTER_STAMP_KEY,
       'taiwanOldMaps.wpcDate', 'taiwanOldMaps.wpcAutoDate', 'taiwanOldMaps.pcDraws',
       'taiwanOldMaps.wpcTodayId', 'taiwanOldMaps.wpcTabSeen',
       'taiwanOldMaps.bgLocationConsent', 'taiwanOldMaps.reportQueue',
@@ -10198,6 +10357,7 @@
     const nextBtn = document.getElementById('ob-next');
     const skipBtn = document.getElementById('ob-skip');
     let step = 0;
+    let returnFocus = null;
 
     function renderCityGrid() {
       const grid = document.getElementById('ob-city-grid');
@@ -10224,15 +10384,21 @@
       if (last) renderCityGrid();
     }
     function open() {
+      returnFocus = document.activeElement;
       step = 0;
       paint();
+      overlay.inert = false;
       overlay.classList.add('show');
       overlay.setAttribute('aria-hidden', 'false');
+      document.getElementById('starter-onboard').focus({ preventScroll: true });
     }
     function close() {
-      const firstTime = localStorage.getItem(ONBOARDED_KEY) !== '1';
+      let firstTime = true;
+      try { firstTime = localStorage.getItem(ONBOARDED_KEY) !== '1'; } catch {}
       overlay.classList.remove('show');
+      overlay.inert = true;
       overlay.setAttribute('aria-hidden', 'true');
+      (returnFocus && returnFocus !== document.body ? returnFocus : helpBtn).focus({ preventScroll: true });
       try { localStorage.setItem(ONBOARDED_KEY, '1'); } catch {}
       if (firstTime) {
         helpBtn.classList.add('pulse');
@@ -10249,11 +10415,24 @@
       if (step > 0) { step -= 1; paint(); }
     });
     skipBtn.addEventListener('click', close);
+    document.getElementById('starter-onboard').addEventListener('click', () => {
+      close();
+      launchStarter(helpBtn);
+    });
     overlay.addEventListener('click', e => {
       if (e.target === overlay) close();
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && overlay.classList.contains('show')) close();
+      if (!overlay.classList.contains('show')) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      const buttons = [...overlay.querySelectorAll('button:not([disabled])')].filter(b => b.getClientRects().length);
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (!overlay.contains(document.activeElement) || (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
     });
     helpBtn.addEventListener('click', open);
 
