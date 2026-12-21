@@ -63,7 +63,7 @@ sw = sw.replace(
     "          .filter(k => k.startsWith('tw-beta-'))")
 # beta has its own version line so channels rev independently
 sw = re.sub(r"const CACHE_VERSION = '[^']+'; //.*",
-            "const CACHE_VERSION = 'beta19-2026-11-30'; // walk rotation fix",
+            "const CACHE_VERSION = 'beta20-2026-12-22'; // key-free NLSC basemap",
             sw, count=1)
 sw = sw.replace("""const SHELL_URLS = [
   './',

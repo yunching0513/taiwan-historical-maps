@@ -131,6 +131,8 @@
   }
   /* 深色模式唯一需手動處理：寫死白底的搜尋框 */
   html.theme-dark .search-box { background: var(--paper-2); }
+  /* 深色主題：國土測繪中心灰階底圖反相成深色 */
+  html.theme-dark .leaflet-layer.base-invert { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85); }
   html.theme-dark .search-input { color: var(--ink); }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -4377,8 +4379,7 @@
     <footer class="panel-foot">
       <span class="mono" data-i18n="foot.sources">Sources</span>
       <span data-i18n="foot.historical_maps">歷史圖資</span> · <a href="https://gis.sinica.edu.tw" target="_blank" rel="noopener">中央研究院 GIS</a> · <a href="https://www.nlsc.gov.tw" target="_blank" rel="noopener" data-i18n="foot.nlsc">內政部國土測繪中心</a><br>
-      <span data-i18n="foot.base_maps">現代底圖</span> · <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a> ·
-      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><br>
+      <span data-i18n="foot.base_maps">現代底圖</span> · <a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener" data-i18n="foot.nlsc">內政部國土測繪中心</a><br>
       <span data-i18n="foot.postcards">明信片</span> · <a href="#" id="link-credits"><span data-i18n="foot.credits_link">資料來源與致謝</span> (232)</a><br>
       <span data-i18n="foot.histsites">歷史事件</span> · <a href="https://www.google.com/maps/d/viewer?mid=1775dzoAWEHAPBCbHip7cRDVQsjpxSDVW" target="_blank" rel="noopener">台灣歷史地圖</a> · 邱璽民 輯 (1,018)
 
@@ -4788,7 +4789,7 @@
     </p>
     <div class="credits-meta">
       <em data-i18n="credits.meta.historical">Historical maps</em> · <span data-i18n="credits.meta.historical.val">中央研究院人文社會科學研究中心 GIS 專題中心</span>
-      <br><em data-i18n="credits.meta.basemaps">Base maps</em> · <span data-i18n="credits.meta.basemaps.val">CARTO · OpenStreetMap contributors</span>
+      <br><em data-i18n="credits.meta.basemaps">Base maps</em> · <span data-i18n="credits.meta.basemaps.val">內政部國土測繪中心 臺灣通用電子地圖（政府資料開放授權）</span>
       <br><em data-i18n="credits.meta.postcards">Postcards</em> · <span data-i18n="credits.meta.postcards.val">Wikimedia Commons · CC0 / PD-Japan / PD-Taiwan</span>
     </div>
     <div class="credits-list" id="credits-list"></div>
@@ -4965,7 +4966,7 @@
       'credits.meta.postcards': 'Postcards',
       'credits.meta.historical.val': '中央研究院人文社會科學研究中心 GIS 專題中心 · 內政部國土測繪中心（正射影像，政府資料開放授權）',
       'foot.nlsc': '內政部國土測繪中心',
-      'credits.meta.basemaps.val': 'CARTO · OpenStreetMap contributors',
+      'credits.meta.basemaps.val': '內政部國土測繪中心 臺灣通用電子地圖（政府資料開放授權）',
       'credits.meta.postcards.val': 'Wikimedia Commons · CC0 / PD-Japan / PD-Taiwan',
       'alert.no_geo': '此瀏覽器不支援地理定位',
       'alert.geo.denied': '位置權限目前是拒絕狀態，需要手動開啟：\n\n📱 手機 App：設定 → 應用程式 → 散策 → 權限 → 位置 → 允許\n🌐 瀏覽器：點網址列的鎖頭圖示 → 權限 → 允許位置\n\n開啟後再按一次「定位」即可。',
@@ -5258,7 +5259,7 @@
       'credits.meta.postcards': 'Postcards',
       'credits.meta.historical.val': 'Academia Sinica · Center for GIS, RCHSS · NLSC, Ministry of the Interior (orthophotos, Open Government Data License)',
       'foot.nlsc': 'NLSC (Ministry of the Interior)',
-      'credits.meta.basemaps.val': 'CARTO · OpenStreetMap contributors',
+      'credits.meta.basemaps.val': 'NLSC, Ministry of the Interior · Taiwan e-Map (Open Government Data License)',
       'credits.meta.postcards.val': 'Wikimedia Commons · CC0 / PD-Japan / PD-Taiwan',
       'alert.no_geo': 'This browser does not support geolocation',
       'alert.geo.denied': 'Location permission is currently denied. To enable it:\n\n📱 App: Settings → Apps → 散策 → Permissions → Location → Allow\n🌐 Browser: tap the lock icon in the address bar → Permissions → allow Location\n\nThen tap "Locate" again.',
@@ -5551,7 +5552,7 @@
       'credits.meta.postcards': '絵葉書',
       'credits.meta.historical.val': '中央研究院 人文社会科学研究センター GIS 専題センター · 内政部国土測絵センター（オルソ画像、政府オープンデータライセンス）',
       'foot.nlsc': '内政部国土測絵センター',
-      'credits.meta.basemaps.val': 'CARTO · OpenStreetMap contributors',
+      'credits.meta.basemaps.val': '内政部国土測絵センター 台湾電子地図（政府オープンデータライセンス）',
       'credits.meta.postcards.val': 'Wikimedia Commons · CC0 / PD-Japan / PD-Taiwan',
       'alert.no_geo': 'このブラウザは位置情報をサポートしていません',
       'alert.geo.denied': '位置情報の権限が拒否されています。有効にするには：\n\n📱 アプリ：設定 → アプリ → 散策 → 権限 → 位置情報 → 許可\n🌐 ブラウザ：アドレスバーの鍵アイコン → 権限 → 位置情報を許可\n\nその後もう一度「現在地」をタップしてください。',
@@ -5876,34 +5877,37 @@
 
   // ── Base map definitions ────────────────────────
   // Each base map is a stack of one or more tile layers (e.g. imagery + labels overlay).
-  // Sources are deliberately ToS-clean: CartoDB (free CDN), NLSC (Taiwan gov), Esri (free attrib).
+  // Sources are deliberately ToS-clean and key-free: NLSC (Taiwan gov, Open Government Data License).
   // Google Maps tiles are NOT used because direct XYZ access violates their Terms of Service.
+  // CARTO 免費底圖自 2026 年起強制 API 金鑰，沒帶（或來源網域不符，例如 App 內嵌的
+  // capacitor://localhost）就回「API KEY REQUIRED」浮水印圖，所以改用免金鑰的國土測繪中心圖磚。
+  //   簡圖 → EMAP01（灰階通用電子地圖，已含中文地名，不需另疊標籤層）
+  //   深色簡圖 → 同一組 EMAP01，用 CSS 反相（.base-invert）
+  //   衛星上的路名 → EMAP2（套疊用透明圖層）
+  const NLSC_ATTR = '電子地圖 &copy; <a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">國土測繪中心</a>';
+  const nlsc = layer => 'https://wmts.nlsc.gov.tw/wmts/' + layer + '/default/GoogleMapsCompatible/{z}/{y}/{x}';
   const BASE_MAPS = {
     // 深色主題時「簡圖」自動換成這組
     plainDark: [
-      { url: 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_4jrf_1_df9bfe1a958ad80bf43708e6',
-        opts: { subdomains: 'abcd', maxNativeZoom: 19, attribution: '&copy; OSM &copy; CARTO' } },
-      { url: 'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png?key=cb1_4jrf_1_df9bfe1a958ad80bf43708e6',
-        opts: { subdomains: 'abcd', maxNativeZoom: 19, pane: 'shadowPane' } },
+      { url: nlsc('EMAP01'),
+        opts: { maxNativeZoom: 19, className: 'base-invert', attribution: NLSC_ATTR } },
     ],
-    // 國土測繪中心通用電子地圖：鄉間地名也是中文（CARTO 在較小縮放時村名常是拼音）
+    // 國土測繪中心通用電子地圖（彩色）
     emap: [
-      { url: 'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',
-        opts: { maxNativeZoom: 19, attribution: '電子地圖 &copy; <a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">國土測繪中心</a>' } },
+      { url: nlsc('EMAP'),
+        opts: { maxNativeZoom: 19, attribution: NLSC_ATTR } },
     ],
     plain: [
-      { url: 'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png?key=cb1_4jrf_1_df9bfe1a958ad80bf43708e6',
-        opts: { subdomains: 'abcd', maxNativeZoom: 19, attribution: '&copy; OSM &copy; CARTO' } },
-      { url: 'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png?key=cb1_4jrf_1_df9bfe1a958ad80bf43708e6',
-        opts: { subdomains: 'abcd', maxNativeZoom: 19, pane: 'shadowPane' } },
+      { url: nlsc('EMAP01'),
+        opts: { maxNativeZoom: 19, attribution: NLSC_ATTR } },
     ],
     satellite: [
       // NLSC 通用正射影像 (Taiwan aerial photography, full coverage, max zoom 19)
-      { url: 'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}',
+      { url: nlsc('PHOTO2'),
         opts: { maxNativeZoom: 19, attribution: '正射影像 &copy; <a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">國土測繪中心</a>' } },
-      // White labels on top for legibility over dark imagery
-      { url: 'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png?key=cb1_4jrf_1_df9bfe1a958ad80bf43708e6',
-        opts: { subdomains: 'abcd', maxNativeZoom: 19, opacity: 0.85, pane: 'shadowPane' } },
+      // 路名標註疊在影像上
+      { url: nlsc('EMAP2'),
+        opts: { maxNativeZoom: 19, pane: 'shadowPane' } },
     ],
   };
 
@@ -7544,7 +7548,7 @@
 
         m.setView(center, zoom);
 
-        // Base: CartoCDN light (tiles + labels)
+        // Base: NLSC 灰階通用電子地圖
         BASE_MAPS.plain.forEach(def => {
           L.tileLayer(def.url, { ...def.opts, maxZoom: MAP_MAX_ZOOM }).addTo(m);
         });
@@ -11241,8 +11245,8 @@
       return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * TILE * Math.pow(2, z); };
     const walkZoom = () => Math.min((walkDef && walkDef.maxNativeZoom) || 15, WZ_MAX);
     function baseURL(z, x, y) {
-      const s = 'abcd'[(x + y) % 4], r = DPR > 1 ? '@2x' : '';
-      return 'https://' + s + '.basemaps.cartocdn.com/light_nolabels/' + z + '/' + x + '/' + y + r + '.png?key=cb1_4jrf_1_df9bfe1a958ad80bf43708e6';
+      // 國土測繪中心灰階電子地圖（免金鑰；WMTS 的列欄順序是 {z}/{y}/{x}）
+      return 'https://wmts.nlsc.gov.tw/wmts/EMAP01/default/GoogleMapsCompatible/' + z + '/' + y + '/' + x;
     }
     function histURL(z, x, y) {
       return walkDef.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
