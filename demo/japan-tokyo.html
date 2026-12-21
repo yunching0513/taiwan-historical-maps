@@ -100,7 +100,7 @@
     <div class="lic">国土地理院 地理院タイル · 出典明示で商用可</div>
     <input type="range" min="0" max="1" step="0.01" value="0.85" data-for="usa" />
   </div>
-  <p class="hint">底圖：CARTO / OpenStreetMap。拉透明度即可今昔對照。</p>
+  <p class="hint">底圖：国土地理院 淡色地図。拉透明度即可今昔對照。</p>
   <a class="back" href="../index.html">← 台灣舊地圖散策</a>
   </div>
 </div>
@@ -109,8 +109,10 @@
 <script>
   const map = L.map('map', { zoomControl: true }).setView([35.6812, 139.7671], 15); // 東京駅
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd', maxZoom: 20, attribution: '&copy; OpenStreetMap &copy; CARTO'
+  // 底圖：国土地理院「淡色地図」（免金鑰）。CARTO 免費底圖已改為要金鑰，沒帶只會回浮水印。
+  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+    maxNativeZoom: 18, maxZoom: 20,
+    attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（淡色地図）'
   }).addTo(map);
 
   // 迅速測図（NARO）は TMS スキーム（y 反転）。GSI 空中写真は XYZ。

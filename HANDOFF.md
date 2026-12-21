@@ -14,8 +14,8 @@
 |---|---|---|
 | 網頁正式站 | `https://yunching0513.github.io/taiwan-historical-maps/` | GitHub Pages，推 `main` 即上線；含街景漫遊 |
 | 網頁 β 站 | `…/taiwan-historical-maps/beta/` | 目前與正式站相同，留給下一個實驗功能 |
-| iOS | `ios-app/`（Capacitor），bundle `io.github.yunching0513.oldmapstroll` | 1.3 已送審（含定位修正，**不含** CARTO 金鑰） |
-| Android | Capacitor 殼，同 appId，用 `tools/build-android.sh` 打包 | Play 上是 v25，**v29 待上傳** |
+| iOS | `ios-app/`（Capacitor），bundle `io.github.yunching0513.oldmapstroll` | Xcode 專案已升到 1.6（build 6），含免金鑰底圖，待重打送審 |
+| Android | Capacitor 殼，同 appId，用 `tools/build-android.sh` 打包 | Play 上是 v25；下一版用 `VERSION_CODE=30 VERSION_NAME=1.6` 打包上傳 |
 
 ## 檔案地圖
 
@@ -37,7 +37,7 @@
 1. **改完 `index.html` 一定要重跑 `python3 tools/make-beta.py`**，否則 β 站和原生 App 會停在舊版。
 2. **升版要兩邊都升**：正式站在 `sw.js` 的 `CACHE_VERSION`；β 站的版本字串寫死在 `tools/make-beta.py` 裡（搜 `beta18-`）。十月就踩過：只升了正式站，β 站使用者一直看到浮水印。
 3. **不要用 `sed` 改 `make-beta.py` 裡含中文的字串**，曾兩次把字串改壞（未結束的字串常值）。用 Python 的 `str.replace` 或編輯器。
-4. **CARTO 底圖要帶 `?key=`**。CARTO 從 2026 年 10 月起免費底圖強制金鑰，沒帶金鑰不會報錯，而是回 HTTP 200 的「API KEY REQUIRED」浮水印圖。金鑰出現在 `index.html` 四處（底圖、淺色標籤、深色標籤、漫遊模式底圖）。這是瀏覽器端的公開金鑰，防盜用靠 CARTO 後台的網域限制，不是藏起來。
+4. **底圖不要再用 CARTO**（2026-12-22 起）。CARTO 免費底圖強制金鑰，沒帶金鑰或來源網域不符時，不會報錯，而是回 HTTP 200 的「API KEY REQUIRED」浮水印圖；原生 App 的來源是 `capacitor://localhost`，網域限制擋得掉它，所以 App 裡一直是浮水印。現在全部改用國土測繪中心免金鑰圖磚：簡圖與漫遊模式用 `EMAP01`（灰階、含中文地名），深色主題用同一組 `EMAP01` 加 CSS 反相（`.base-invert`），衛星的路名用 `EMAP2`。WMTS 網址的順序是 `{z}/{y}/{x}`。
 5. **Android 簽章金鑰不在 repo 裡，也絕對不要放進 repo。** 見下方。
 6. 原生 App 裡定位要走 `Capacitor.Plugins.Geolocation`，不能用 `navigator.geolocation`：WKWebView 在 `capacitor://` 來源下即使有權限也會拿不到位置。`index.html` 的 `startLocate()` 已處理，另有 25 秒看門狗避免無限轉圈。
 
@@ -84,9 +84,9 @@ Xcode：
 
 ## 待辦（依優先順序）
 
-1. **Android v29 上傳 Play**：含 CARTO 金鑰、定位修正、歷史事件圖層。目前 Play 上的 v25 底圖會出浮水印。
-2. **iOS 1.4**：照上方流程重打，送審說明「修正底圖無法顯示的問題」。1.3 一樣有浮水印問題。
-3. **CARTO 後台設網域限制**：只允許 `yunching0513.github.io`。金鑰曾貼在對話裡，能重發就重發一組，換掉上述四處。
+1. **Android 上傳 Play**：用 `VERSION_CODE=30 VERSION_NAME=1.6` 打包（含免金鑰底圖、定位修正、歷史事件圖層）。目前 Play 上的 v25 底圖會出浮水印。
+2. **iOS 1.6**：照上方流程重打（專案已是 1.6 / build 6），送審說明「修正底圖無法顯示的問題」。之前的版本一樣有浮水印問題。
+3. ~~CARTO 後台設網域限制~~：已改用國土測繪中心底圖，程式裡不再有 CARTO 金鑰。舊金鑰曾貼在對話裡，可以到 CARTO 後台停用。
 4. **打賞內購（IAP）**：已規劃、未實作。需要先在 App Store Connect 和 Play Console 建立三個消耗型商品 `tip_coffee_s` / `tip_coffee_m` / `tip_coffee_l`（NT$33 / 90 / 170）。網頁版維持 Ko-fi（`https://ko-fi.com/yunching0513`）。Apple 不允許 App 內導向外部付款，所以原生版要換成 IAP。
 5. ~~街景漫遊升上正式站~~：2026-11-19 完成，介面文字已有中英日三語。
 6. **產品策略分析**：使用者提供了 Step0（問題定義）、Step1（邏輯樹、3C、價值鏈）兩份方法論文件，要求「大改版、讓 App 爆紅」。第一階段理解已提出（核心重構：問題不是產品不好，是從沒被看見），**等使用者確認後**才進第二階段，結果寫進 `docs/`。
